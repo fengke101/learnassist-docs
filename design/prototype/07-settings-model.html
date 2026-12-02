@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习助手 LearnAssist · 原型</title>
+<style>
+:root{ --r:8px; --r-sm:6px; }
+
+/* ================= 主题 · 暖沙（默认） ================= */
+:root, [data-theme="sand"]{
+  --bg:#f7f4ee; --card:#ffffff; --line:#e9e3da; --line-2:#dcd4c7;
+  --hover-bg:var(--hover-bg); --head-bg:var(--head-bg); --bubble-ai:var(--bubble-ai); --sunken:var(--sunken);
+  --mask:rgba(255,255,255,.86);
+  --primary:#a8352e; --primary-d:#8c2a24; --primary-soft:#fbf1ef; --primary-soft2:#f6e3e0;
+  --primary-line:var(--primary-line); --primary-ink:var(--primary-ink);
+  --amber:#c97a10; --amber-soft:#fdf4e7; --amber-line:var(--amber-line); --amber-ink:var(--amber-ink);
+  --green:#2f7d4f; --green-soft:#eef6f1;
+  --blue:#2f6690; --blue-soft:#eef3f8;
+  --red:#b3372f; --red-soft:#fbefee;
+  --text:#2c2825; --text-2:#5b544c; --muted:#948c82; --muted-2:#b3aba0;
+  --sh:0 1px 2px rgba(44,40,37,.05),0 1px 3px rgba(44,40,37,.05);
+  --sh-2:0 2px 6px rgba(44,40,37,.07),0 1px 2px rgba(44,40,37,.05);
+}
+
+/* ================= 主题 · 冷岩 ================= */
+[data-theme="slate"]{
+  --bg:#f5f6f8; --card:#ffffff; --line:#e4e7ec; --line-2:#cfd5de;
+  --hover-bg:#f2f5f9; --head-bg:#fafbfc; --bubble-ai:#f7f9fb; --sunken:#eceff3;
+  --mask:rgba(255,255,255,.87);
+  --primary:#3452c4; --primary-d:#2a41a0; --primary-soft:#eef1fc; --primary-soft2:#dfe5fa;
+  --primary-line:#d5dcf8; --primary-ink:#283d92;
+  --amber:#b45309; --amber-soft:#fdf6ec; --amber-line:#f3e2c9; --amber-ink:#7c3c07;
+  --green:#15803d; --green-soft:#eef7f1;
+  --blue:#1d4ed8; --blue-soft:#eef2fd;
+  --red:#b91c1c; --red-soft:#fdefef;
+  --text:#1f2937; --text-2:#4b5563; --muted:#8d95a1; --muted-2:#b3bac4;
+  --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.05);
+  --sh-2:0 4px 10px rgba(16,24,40,.08),0 1px 3px rgba(16,24,40,.05);
+}
+
+/* ================= 主题 · 墨夜 ================= */
+[data-theme="night"]{
+  --bg:#15171b; --card:#1d2026; --line:#2b3038; --line-2:#3a414b;
+  --hover-bg:#24282f; --head-bg:#20242a; --bubble-ai:#23272e; --sunken:#101216;
+  --mask:rgba(29,32,38,.88);
+  --primary:#e0704f; --primary-d:#c95c3d; --primary-soft:#2e211d; --primary-soft2:#3a2823;
+  --primary-line:#4c322a; --primary-ink:#f0b5a0;
+  --amber:#e0a84a; --amber-soft:#2e2718; --amber-line:#4a3c20; --amber-ink:#f0cc8a;
+  --green:#5cb383; --green-soft:#1b2b22;
+  --blue:#6ba3d6; --blue-soft:#1a2531;
+  --red:#e0685c; --red-soft:#2e1e1d;
+  --text:#e7e9ec; --text-2:#aab1ba; --muted:#7d858f; --muted-2:#5f666f;
+  --sh:0 1px 2px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.32);
+  --sh-2:0 5px 14px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.35);
+}
+
+/* ================= 主题 · 竹青 ================= */
+[data-theme="bamboo"]{
+  --bg:#f3f8f6; --card:#ffffff; --line:#dde9e4; --line-2:#c6d9d2;
+  --hover-bg:#eff7f4; --head-bg:#f9fcfb; --bubble-ai:#f6fbf9; --sunken:#e8f1ee;
+  --mask:rgba(255,255,255,.87);
+  --primary:#0f766e; --primary-d:#0b5d57; --primary-soft:#e9f6f3; --primary-soft2:#d6ede8;
+  --primary-line:#cbe8e2; --primary-ink:#0b4f4a;
+  --amber:#b45309; --amber-soft:#fdf6ec; --amber-line:#f3e2c9; --amber-ink:#7c3c07;
+  --green:#15803d; --green-soft:#eef7f1;
+  --blue:#0e7490; --blue-soft:#eaf4f7;
+  --red:#be123c; --red-soft:#fdeef1;
+  --text:#1b2b27; --text-2:#4a5c56; --muted:#899a94; --muted-2:#b0bcb7;
+  --sh:0 1px 2px rgba(20,50,40,.06),0 1px 3px rgba(20,50,40,.05);
+  --sh-2:0 4px 10px rgba(20,50,40,.08),0 1px 3px rgba(20,50,40,.05);
+}
+
+/* 主题切换过渡 */
+body,.topbar,.rail,.subnav,.ai-panel,.taskbar,.card,.row,.state-card,.dcard,.composer,
+.btn,.sn-item,.rail-item,.tb-btn,.tb-icon,.chip,.badge,.bubble,.pbar,.stat{
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); font-size:13px; line-height:1.6;
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  flex:0 0 48px; display:flex; align-items:center; gap:14px; padding:0 14px;
+  background:var(--card); border-bottom:1px solid var(--line); z-index:30;
+}
+.brand{display:flex;align-items:center;gap:8px}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--primary);display:grid;place-items:center;color:#fff}
+.brand-name{font-size:13.5px;font-weight:650;letter-spacing:.2px}
+.vsep{width:1px;height:18px;background:var(--line-2)}
+.ctx{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2)}
+.dot-saved{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.topbar-mid{display:flex;align-items:center;gap:6px;margin-left:6px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:4px}
+.tb-btn{
+  display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:var(--r-sm);
+  color:var(--text-2);font-size:12.5px;transition:background .14s,color .14s;
+}
+.tb-btn:hover{background:var(--hover-bg);color:var(--text)}
+.tb-btn.is-primary{background:var(--primary);color:#fff}
+.tb-btn.is-primary:hover{background:var(--primary-d)}
+.tb-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--text-2)}
+.tb-icon:hover{background:var(--hover-bg);color:var(--text)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--primary-soft2);color:var(--primary);
+  display:grid;place-items:center;font-size:11.5px;font-weight:650;border:1px solid var(--primary-line)}
+
+/* ============ 主题切换 ============ */
+.theme-wrap{position:relative}
+.theme-pop{
+  position:absolute;right:0;top:34px;width:216px;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-2);padding:6px;display:none;z-index:120;
+}
+.theme-pop.open{display:block}
+.theme-pop-h{font-size:10px;color:var(--muted);padding:6px 8px 7px;letter-spacing:.6px;font-weight:600}
+.theme-opt{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:6px;text-align:left}
+.theme-opt:hover{background:var(--hover-bg)}
+.theme-opt.active{background:var(--primary-soft)}
+.sw{display:flex;width:27px;height:18px;border-radius:4px;overflow:hidden;border:1px solid var(--line-2);flex:0 0 27px}
+.sw i{flex:1;display:block}
+.theme-opt-t{flex:1;font-size:12px;font-weight:550;line-height:1.35}
+.theme-opt-t em{display:block;font-style:normal;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+.tick{width:13px;height:13px;color:var(--primary);opacity:0;flex:0 0 13px}
+.theme-opt.active .tick{opacity:1}
+
+/* ============ 主区栅格 ============ */
+.app{flex:1;display:grid;grid-template-columns:62px 260px minmax(0,1fr) 380px;min-height:0}
+.app.no-sub{grid-template-columns:62px minmax(0,1fr) 380px}
+.app.no-ai{grid-template-columns:62px 260px minmax(0,1fr)}
+.app.no-sub.no-ai{grid-template-columns:62px minmax(0,1fr)}
+.app.solo{grid-template-columns:minmax(0,1fr)}
+
+/* ============ 图标栏 ============ */
+.rail{
+  background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;gap:2px;
+}
+.rail-item{
+  width:50px;padding:7px 0 5px;border-radius:var(--r);display:flex;flex-direction:column;
+  align-items:center;gap:3px;color:var(--muted);font-size:10px;position:relative;transition:.14s;
+}
+.rail-item svg{width:19px;height:19px}
+.rail-item:hover{background:var(--hover-bg);color:var(--text-2)}
+.rail-item.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.rail-item.active::before{content:"";position:absolute;left:-6px;top:50%;transform:translateY(-50%);
+  width:3px;height:20px;border-radius:0 2px 2px 0;background:var(--primary)}
+.rail-spacer{flex:1}
+
+/* ============ 二级侧栏 ============ */
+.subnav{
+  background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.subnav-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 12px 8px;font-size:11px;font-weight:650;color:var(--muted);
+  letter-spacing:.6px;text-transform:uppercase;
+}
+.subnav-body{flex:1;overflow-y:auto;padding:0 8px 12px}
+.sn-group{margin-bottom:14px}
+.sn-label{font-size:10.5px;color:var(--muted-2);font-weight:600;padding:6px 8px 4px;letter-spacing:.5px}
+.sn-item{
+  display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:var(--r-sm);
+  color:var(--text-2);font-size:12.5px;transition:.14s;width:100%;text-align:left;
+}
+.sn-item:hover{background:var(--hover-bg)}
+.sn-item.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.sn-item svg{width:15px;height:15px;flex:0 0 15px}
+.sn-item .ell{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sn-time{font-size:10.5px;color:var(--muted-2);flex:0 0 auto}
+.sn-new{
+  margin:0 8px 10px;height:32px;border-radius:var(--r-sm);background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;
+}
+.sn-new:hover{background:var(--primary-d)}
+
+/* ============ 内容区 ============ */
+.content{min-width:0;overflow-y:auto;overflow-x:hidden;padding:20px 24px 28px}
+.content.flush{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.page-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.ph-left{min-width:0}
+.ph-title{font-size:20px;font-weight:680;letter-spacing:-.2px;line-height:1.3}
+.ph-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.ph-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+/* ============ 按钮 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 12px;border-radius:var(--r-sm);font-size:12.5px;font-weight:550;
+  border:1px solid var(--line-2);background:var(--card);color:var(--text-2);transition:.14s;white-space:nowrap;
+}
+.btn:hover{background:var(--hover-bg);color:var(--text);border-color:var(--line-2)}
+.btn svg{width:14px;height:14px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d);border-color:var(--primary-d);color:#fff}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:var(--hover-bg)}
+.btn-sm{height:26px;padding:0 9px;font-size:12px;border-radius:5px}
+.btn-sm svg{width:13px;height:13px}
+.btn-block{width:100%}
+
+/* ============ 卡片 ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card-head{
+  display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);
+}
+.card-title{font-size:13.5px;font-weight:650}
+.card-sub{font-size:11.5px;color:var(--muted)}
+.card-link{margin-left:auto;font-size:12px;color:var(--primary);text-decoration:none;font-weight:550}
+.card-link:hover{text-decoration:underline}
+.card-body{padding:12px 14px}
+
+/* ============ 统计块 ============ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+  padding:11px 12px;display:flex;align-items:center;gap:9px;position:relative;
+}
+.stat>div:nth-child(2){min-width:0;flex:1}
+.stat-ico{width:29px;height:29px;border-radius:8px;display:grid;place-items:center;flex:0 0 29px}
+.stat-ico svg{width:15px;height:15px}
+.stat-ico.i-red{background:var(--primary-soft);color:var(--primary)}
+.stat-ico.i-amber{background:var(--amber-soft);color:var(--amber)}
+.stat-ico.i-green{background:var(--green-soft);color:var(--green)}
+.stat-val{font-size:19px;font-weight:700;line-height:1.15;letter-spacing:-.3px}
+.stat-lab{font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.35}
+.stat-trend{position:absolute;top:7px;right:9px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:1px;white-space:nowrap}
+.stat-trend.up{color:var(--green)}
+.stat-trend.flat{color:var(--muted)}
+
+/* ============ 列表行 ============ */
+.rows{display:flex;flex-direction:column}
+.row{
+  display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;
+  border-bottom:1px solid var(--line);transition:background .12s;
+}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--hover-bg)}
+.row-ico{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:0 0 28px}
+.row-ico svg{width:15px;height:15px}
+.row-ico.f-pdf{background:var(--red-soft);color:var(--red)}
+.row-ico.f-audio{background:var(--blue-soft);color:var(--blue)}
+.row-ico.f-ppt{background:var(--amber-soft);color:var(--amber)}
+.row-ico.f-img{background:#f2eef8;color:#7a5aa8}
+.row-main{min-width:0;flex:1}
+.row-name{font-size:12.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-meta{font-size:11px;color:var(--muted);margin-top:1px;display:flex;gap:8px}
+.row-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+
+/* ============ 徽章 ============ */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:20px;
+  font-size:10.5px;font-weight:600;white-space:nowrap;
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.doing{background:var(--amber-soft);color:var(--amber)}
+.badge.err{background:var(--red-soft);color:var(--red)}
+.badge.wait{background:var(--hover-bg);color:var(--muted)}
+.badge.l1{background:var(--green-soft);color:var(--green)}
+.badge.l2{background:var(--amber-soft);color:var(--amber)}
+.badge.l3{background:var(--blue-soft);color:var(--blue)}
+
+/* ============ 进度条 ============ */
+.pbar{height:4px;border-radius:3px;background:var(--sunken);overflow:hidden}
+.pbar>i{display:block;height:100%;border-radius:3px;background:var(--amber)}
+.pbar.red>i{background:var(--primary)}
+
+/* ============ 胶囊筛选 ============ */
+.tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tab{
+  height:28px;padding:0 12px;border-radius:20px;font-size:12px;color:var(--text-2);
+  border:1px solid var(--line-2);background:var(--card);transition:.14s;font-weight:550;
+}
+.tab:hover{border-color:var(--line-2);background:var(--hover-bg)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.filter-bar{
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;
+  padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+}
+.sel{
+  height:28px;padding:0 26px 0 10px;border-radius:var(--r-sm);border:1px solid var(--line-2);
+  background:var(--card) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23948c82' stroke-width='2.5'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 8px center;
+  font-size:12px;color:var(--text-2);appearance:none;cursor:pointer;
+}
+.search{
+  height:28px;padding:0 10px 0 30px;border-radius:var(--r-sm);border:1px solid var(--line-2);
+  background:var(--card) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23948c82' stroke-width='2'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>") no-repeat 9px center;
+  font-size:12px;min-width:200px;
+}
+.search::placeholder{color:var(--muted-2)}
+.seg{display:flex;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden;height:28px}
+.seg>button{width:30px;display:grid;place-items:center;color:var(--muted);background:var(--card);white-space:nowrap}
+.seg>button.active{background:var(--primary-soft);color:var(--primary)}
+.seg>button svg{width:14px;height:14px}
+
+/* ============ 文档网格 ============ */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.dcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+  padding:12px;display:flex;flex-direction:column;gap:8px;min-height:132px;position:relative;transition:.16s;
+}
+.dcard:hover{box-shadow:var(--sh-2);border-color:var(--line-2);transform:translateY(-1px)}
+.dcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.dcard-name{font-size:12.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcard-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);gap:6px}
+.dcard.uploading{background:var(--head-bg)}
+.dcard-mask{
+  position:absolute;inset:0;background:var(--mask);border-radius:var(--r);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;
+}
+.dcard-mask .pbar{width:100%}
+
+/* ============ 空状态 ============ */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:56px 20px;text-align:center}
+.empty-ico{width:52px;height:52px;border-radius:14px;background:var(--sunken);display:grid;place-items:center;color:var(--muted-2)}
+.empty-ico svg{width:24px;height:24px}
+.empty-t{font-size:14px;font-weight:600}
+.empty-d{font-size:12px;color:var(--muted);max-width:320px;line-height:1.65}
+
+/* ============ AI 面板 ============ */
+.ai-panel{
+  background:var(--card);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+}
+.ai-head{
+  flex:0 0 auto;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  border-bottom:1px solid var(--line);
+}
+.ai-head-t{font-size:12.5px;font-weight:650}
+.ai-head .tb-icon{margin-left:auto}
+.ai-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.ai-foot{flex:0 0 auto;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.ai-note{font-size:10.5px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+
+.msg{display:flex;flex-direction:column;gap:5px;max-width:100%}
+.msg.user{align-items:flex-end}
+.bubble{
+  padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.65;max-width:96%;
+}
+.msg.user .bubble{background:var(--primary-soft);border:1px solid var(--primary-line);color:var(--primary-ink);border-bottom-right-radius:3px}
+.msg.ai .bubble{background:var(--bubble-ai);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;height:21px;padding:0 7px;border-radius:5px;white-space:nowrap;
+  background:var(--primary-soft);border:1px solid var(--primary-line);color:var(--primary);
+  font-size:10.5px;font-weight:550;cursor:pointer;transition:.14s;
+}
+.chip:hover{background:var(--primary-soft2)}
+.chip svg{width:11px;height:11px}
+.chip em{font-style:normal;opacity:.75}
+.msg-meta{font-size:10px;color:var(--muted-2);display:flex;gap:8px;align-items:center}
+.mfb{display:flex;gap:6px;margin-top:2px}
+.mfb button{
+  font-size:10.5px;padding:3px 8px;border-radius:5px;border:1px solid var(--line-2);
+  background:var(--card);color:var(--text-2);
+}
+.mfb button:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+
+.composer{
+  border:1px solid var(--line-2);border-radius:var(--r);background:var(--card);padding:8px;
+  transition:.14s;
+}
+.composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.composer textarea{
+  width:100%;border:none;outline:none;resize:none;font-size:12.5px;line-height:1.6;
+  min-height:44px;background:transparent;
+}
+.composer textarea::placeholder{color:var(--muted-2)}
+.composer-bar{display:flex;align-items:center;gap:6px;margin-top:6px}
+.composer-bar .spacer{flex:1}
+.pill-sel{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:5px;
+  border:1px solid var(--line-2);font-size:11px;color:var(--text-2);background:var(--card);
+}
+.pill-sel svg{width:11px;height:11px}
+.send-btn{
+  width:28px;height:28px;border-radius:7px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;transition:.14s;
+}
+.send-btn:hover{background:var(--primary-d)}
+.send-btn svg{width:14px;height:14px}
+
+/* ============ 底部任务抽屉 ============ */
+.taskbar{
+  flex:0 0 36px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:var(--card);border-top:1px solid var(--line);z-index:20;
+}
+.taskbar-ico{width:15px;height:15px;color:var(--amber);animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.taskbar-txt{font-size:11.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskbar-txt b{font-weight:600;color:var(--text)}
+.taskbar-pbar{width:120px;flex:0 0 auto}
+.taskbar-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.taskbar-chip{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+
+/* ============ 骨架屏 ============ */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.sk{
+  background:linear-gradient(90deg,var(--sunken) 25%,var(--head-bg) 45%,var(--sunken) 65%);
+  background-size:220% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:4px;
+}
+.sk-line{height:10px;border-radius:3px}
+.sk-circle{border-radius:50%}
+
+/* ============ 图表 ============ */
+.chart-g{stroke:var(--line);stroke-width:1;fill:none}
+.chart-g2{stroke:var(--line);stroke-width:1;fill:none;opacity:.5}
+.chart-t{fill:var(--muted-2);font-size:9px}
+.chart-m{stroke:var(--primary);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart-d{stroke:var(--muted-2);stroke-width:1.5;fill:none;stroke-dasharray:4 3;stroke-linecap:round}
+.chart-pt{fill:var(--primary)}
+.chart-bar{fill:var(--primary);opacity:.72}
+
+/* ============ 状态卡片 ============ */
+.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.state-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);
+  display:flex;flex-direction:column;min-height:238px;overflow:hidden;
+}
+.state-head{
+  display:flex;align-items:center;gap:7px;padding:10px 13px;border-bottom:1px solid var(--line);
+  background:var(--head-bg);font-size:11.5px;font-weight:600;color:var(--text-2);
+}
+.state-tag{
+  font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:var(--hover-bg);color:var(--muted);
+  margin-left:auto;letter-spacing:.3px;
+}
+.state-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 20px;text-align:center;gap:9px}
+.state-ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:2px}
+.state-ico svg{width:22px;height:22px}
+.state-ico.gray{background:var(--sunken);color:var(--muted-2)}
+.state-ico.red{background:var(--red-soft);color:var(--red)}
+.state-ico.amber{background:var(--amber-soft);color:var(--amber)}
+.state-ico.green{background:var(--green-soft);color:var(--green)}
+.state-t{font-size:13.5px;font-weight:650}
+.state-d{font-size:11.5px;color:var(--muted);line-height:1.7;max-width:300px}
+.state-acts{display:flex;gap:7px;margin-top:5px;flex-wrap:wrap;justify-content:center}
+.err-code{
+  font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--muted);
+  background:var(--head-bg);border:1px solid var(--line);border-radius:4px;padding:3px 7px;margin-top:4px;
+}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.sugg button{
+  font-size:11px;padding:5px 10px;border-radius:14px;border:1px solid var(--line-2);
+  background:var(--card);color:var(--text-2);
+}
+.sugg button:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+
+/* ============ 解析步骤 ============ */
+.steps{display:flex;flex-direction:column;gap:0;width:100%;max-width:420px;margin-top:6px}
+.step{display:flex;align-items:flex-start;gap:10px;padding:7px 0;position:relative}
+.step:not(:last-child)::before{content:"";position:absolute;left:10px;top:26px;bottom:-4px;width:1.5px;background:var(--line-2)}
+.step-dot{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:0 0 21px;font-size:10px;font-weight:600;z-index:1}
+.step-dot.done{background:var(--green);color:#fff}
+.step-dot.doing{background:var(--amber);color:#fff}
+.step-dot.wait{background:var(--sunken);color:var(--muted)}
+.step-txt{font-size:11.5px;line-height:1.55;text-align:left;padding-top:2px}
+.step-txt b{font-weight:600;display:block}
+.step-txt span{color:var(--muted);font-size:11px}
+
+/* ============ 上传队列 ============ */
+.up-row{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
+}
+.up-row:last-child{border-bottom:none}
+.up-name{font-size:12.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-meta{font-size:10.5px;color:var(--muted);margin-top:1px;display:flex;gap:8px}
+.dropzone{
+  border:1.5px dashed var(--line-2);border-radius:var(--r);background:var(--head-bg);
+  padding:26px;text-align:center;transition:.16s;cursor:pointer;
+}
+.dropzone:hover{border-color:var(--primary);background:var(--primary-soft)}
+
+/* ============ 页面切换 ============ */
+.page{display:none}
+.page.active{display:block}
+.page.active.flexpage{display:flex}
+
+/* ============ 滚动条 ============ */
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#dcd4c7;border-radius:5px;border:2px solid var(--card)}
+::-webkit-scrollbar-thumb:hover{background:#c6bcab}
+
+/* 根容器：承载全部布局 */
+#root{display:flex;flex-direction:column;height:100%;min-height:0}
+
+/* 登录模式：隐藏外壳 */
+#root.login-mode{display:block;overflow:hidden}
+#root.login-mode .topbar,
+#root.login-mode .rail,
+#root.login-mode .taskbar{display:none !important}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <span class="brand-name">LearnAssist</span>
+  </div>
+  <div class="vsep"></div>
+  <div class="ctx">
+    <span id="ctxName">工作台</span>
+    <span class="dot-saved"></span>
+    <span style="color:var(--muted);font-size:11.5px">已保存</span>
+  </div>
+  <div class="topbar-mid">
+    <button class="tb-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新建</button>
+    <button class="tb-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>上传资料</button>
+    <button class="tb-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>导入课程</button>
+  </div>
+  <div class="topbar-right">
+    <div class="theme-wrap">
+      <button class="tb-icon" id="themeBtn" title="切换配色主题">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8-10-8z"/></svg>
+      </button>
+      <div class="theme-pop" id="themePop">
+        <div class="theme-pop-h">配色主题</div>
+        <button class="theme-opt active" data-set-theme="sand">
+          <span class="sw"><i style="background:#f7f4ee"></i><i style="background:#a8352e"></i><i style="background:#c97a10"></i></span>
+          <span class="theme-opt-t">暖沙<em>默认 · 温润耐看</em></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="theme-opt" data-set-theme="slate">
+          <span class="sw"><i style="background:#f5f6f8"></i><i style="background:#3452c4"></i><i style="background:#15803d"></i></span>
+          <span class="theme-opt-t">冷岩<em>理性 · 偏专业工具</em></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="theme-opt" data-set-theme="night">
+          <span class="sw"><i style="background:#15171b"></i><i style="background:#e0704f"></i><i style="background:#3a414b"></i></span>
+          <span class="theme-opt-t">墨夜<em>深色 · 夜间护眼</em></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="theme-opt" data-set-theme="bamboo">
+          <span class="sw"><i style="background:#f3f8f6"></i><i style="background:#0f766e"></i><i style="background:#b45309"></i></span>
+          <span class="theme-opt-t">竹青<em>清爽 · 青绿点缀</em></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="tb-icon" title="搜索"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="tb-icon" title="帮助"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.8.5-1.6 1.1-1.6 2.1"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg></button>
+    <div class="vsep"></div>
+    <div class="avatar">董</div>
+  </div>
+</header>
+
+<!-- ================= 应用主体 ================= -->
+<div class="app" id="app">
+
+  <!-- 图标栏 -->
+  <nav class="rail">
+    <button class="rail-item active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>工作台</span>
+    </button>
+    <button class="rail-item" data-nav="docs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>文档</span>
+    </button>
+    <button class="rail-item" data-nav="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+      <span>对话</span>
+    </button>
+    <button class="rail-item" data-nav="review">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>复习</span>
+    </button>
+    <button class="rail-item" data-nav="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><polyline points="7 15 11 10 15 13 19 6"/></svg>
+      <span>统计</span>
+    </button>
+    <button class="rail-item" data-nav="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>设置</span>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-item" data-nav="onboarding">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.8.5-1.6 1.1-1.6 2.1"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+      <span>引导</span>
+    </button>
+  </nav>
+
+  <!-- 二级侧栏 -->
+  <aside class="subnav" id="subnav"></aside>
+
+  <!-- 内容区 -->
+  <main class="content" id="content"></main>
+
+  <!-- AI 面板 -->
+  <aside class="ai-panel" id="aiPanel"></aside>
+</div>
+
+<!-- ================= 底部任务抽屉 ================= -->
+<footer class="taskbar">
+  <svg class="taskbar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+  <span class="taskbar-txt"><b>2 个任务进行中</b> · 数据结构-红黑树课堂录音 解析中 62%</span>
+  <div class="pbar taskbar-pbar"><i style="width:62%"></i></div>
+  <div class="taskbar-right">
+    <span class="taskbar-chip">累计消耗 <b class="num" style="color:var(--text)">0.87</b> 元</span>
+    <button class="tb-icon" style="width:24px;height:24px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+  </div>
+</footer>
+
+
+<!-- ================= 模板：工作台 ================= -->
+<template id="tpl-home-subnav">
+  <div class="subnav-head"><span>工作台</span></div>
+  <div class="subnav-body">
+    <div class="sn-group">
+      <div class="sn-label">常用入口</div>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span class="ell">新建文档</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">开始复习</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="ell">今日待办</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><polyline points="7 15 11 10 15 13 19 6"/></svg><span class="ell">学习报告</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">最近打开</div>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="ell">第3章 操作系统-进程调度</span><span class="sn-time">14:32</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span class="ell">数据结构-红黑树课堂录音</span><span class="sn-time">13:08</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg><span class="ell">线性代数-矩阵分解</span><span class="sn-time">昨天</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><span class="ell">概率论-大数定律</span><span class="sn-time">昨天</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><span class="ell">计算机网络-TCP三次握手</span><span class="sn-time">5月20</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><span class="ell">英语-学术写作句型</span><span class="sn-time">5月19</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-home-content">
+  <div class="page-head">
+    <div class="ph-left">
+      <div class="ph-title">下午好，董同学</div>
+      <div class="ph-sub">5月22日 星期四 · 今天有 3 份资料待处理，2 个知识点待复习</div>
+    </div>
+    <div class="ph-actions"><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>开始学习</button></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div><div class="stat-val num">12</div><div class="stat-lab">本周新增资料</div></div>
+      <div class="stat-trend up">↑ 3</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></div>
+      <div><div class="stat-val num">248</div><div class="stat-lab">累计问答</div></div>
+      <div class="stat-trend up">↑ 12%</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div><div class="stat-val num">68<span style="font-size:13px;color:var(--muted)">%</span></div><div class="stat-lab">独立完成率</div></div>
+      <div class="stat-trend up">↑ 8%</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <span class="card-title">最近资料</span>
+      <span class="card-sub">共 24 份</span>
+      <a id="link-view-all-docs" class="card-link" href="#docs" data-goto="docs">查看全部 →</a>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="row-main"><div class="row-name">第3章 操作系统-进程调度.pdf</div><div class="row-meta"><span>42 页</span><span>今天 14:32</span></div></div>
+        <div class="row-right"><span class="badge ok">就绪</span></div>
+      </div>
+      <div class="row">
+        <div class="row-ico f-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+        <div class="row-main"><div class="row-name">数据结构-红黑树课堂录音.m4a</div><div class="row-meta"><span>58 分钟</span><span>正在识别中</span></div><div class="pbar" style="width:120px;margin-top:4px"><i style="width:62%"></i></div></div>
+        <div class="row-right"><span class="badge doing">解析中 62%</span></div>
+      </div>
+      <div class="row">
+        <div class="row-ico f-ppt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="row-main"><div class="row-name">线性代数-矩阵分解.pptx</div><div class="row-meta"><span>28 页</span><span>昨天 20:18</span></div></div>
+        <div class="row-right"><span class="badge ok">就绪</span></div>
+      </div>
+      <div class="row">
+        <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="row-main"><div class="row-name">概率论-大数定律.pdf</div><div class="row-meta"><span>36 页</span><span>昨天 16:05</span></div></div>
+        <div class="row-right"><span class="badge ok">就绪</span></div>
+      </div>
+      <div class="row">
+        <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="row-main"><div class="row-name">计算机网络-TCP三次握手.docx</div><div class="row-meta"><span>18 页</span><span>5月20日</span></div></div>
+        <div class="row-right"><span class="badge ok">就绪</span></div>
+      </div>
+      <div class="row">
+        <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="row-main"><div class="row-name">英语-学术写作句型.pdf</div><div class="row-meta"><span>24 页</span><span>5月19日</span></div></div>
+        <div class="row-right"><span class="badge err">失败</span><button class="btn btn-sm">重试</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">待复习</span><span class="badge wait" style="background:var(--primary-soft);color:var(--primary)">5</span><span class="card-sub" style="margin-left:auto">按掌握度与间隔排序</span></div>
+    <div class="rows">
+      <div class="row" style="height:44px">
+        <div class="row-main" style="display:flex;align-items:center;gap:8px"><span class="row-name">进程状态转换</span><span class="badge wait">操作系统</span></div>
+        <div class="row-right"><span class="row-meta" style="margin:0">第 4 次</span><button class="btn btn-sm">复习</button></div>
+      </div>
+      <div class="row" style="height:44px">
+        <div class="row-main" style="display:flex;align-items:center;gap:8px"><span class="row-name">红黑树的五种性质</span><span class="badge wait">数据结构</span></div>
+        <div class="row-right"><span class="row-meta" style="margin:0">第 3 次</span><button class="btn btn-sm">复习</button></div>
+      </div>
+      <div class="row" style="height:44px">
+        <div class="row-main" style="display:flex;align-items:center;gap:8px"><span class="row-name">特征值与特征向量</span><span class="badge wait">线性代数</span></div>
+        <div class="row-right"><span class="row-meta" style="margin:0">第 2 次</span><button class="btn btn-sm">复习</button></div>
+      </div>
+      <div class="row" style="height:44px">
+        <div class="row-main" style="display:flex;align-items:center;gap:8px"><span class="row-name">TCP 拥塞控制</span><span class="badge wait">计算机网络</span></div>
+        <div class="row-right"><span class="row-meta" style="margin:0">第 1 次</span><button class="btn btn-sm">复习</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-home-ai">
+  <div class="ai-head">
+    <span class="ai-head-t">AI 学习助手</span>
+    <span class="badge l2" style="margin-left:6px">L2 给提示</span>
+    <button class="tb-icon" title="收起"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+  <div class="ai-body">
+    <div class="msg user"><div class="bubble">时间片轮转的时间片设多大合适？</div></div>
+    <div class="msg ai">
+      <div class="msg-head"><span class="badge l2">L2 · 给你提示</span></div>
+      <div class="bubble">先想一个问题：时间片太大，它会退化成哪种算法？太小又会发生什么？</div>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.37</em></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>课堂录音 <em>12:35</em></span>
+      </div>
+      <div class="msg-meta"><span>1,284 tokens · 约 0.0023 元</span></div>
+    </div>
+    <div class="msg user"><div class="bubble">太大了会变成先来先服务吧</div></div>
+    <div class="msg ai">
+      <div class="msg-head"><span class="badge l1">L1 · 直接解答</span></div>
+      <div class="bubble">对。时间片过大 → 退化为 FCFS；过小 → 上下文切换开销压过大，吞吐下降。经验值是略大于典型交互所需时间。</div>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.38</em></span>
+      </div>
+      <div class="msg-meta"><span>842 tokens · 约 0.0015 元</span></div>
+    </div>
+  </div>
+  <div class="ai-foot">
+    <div class="ai-note">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8.01"/></svg>
+      回答附带原文出处，可点击跳转
+    </div>
+    <div class="composer">
+      <textarea placeholder="问点什么…"></textarea>
+      <div class="composer-bar">
+        <button class="pill-sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>帮助强度：给提示</button>
+        <div class="spacer"></div>
+        <button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：文档库 ================= -->
+<template id="tpl-docs-subnav">
+  <div class="subnav-head"><span>文档库</span><button class="tb-icon" style="width:22px;height:22px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="subnav-body">
+    <div class="sn-group">
+      <div class="sn-label">全部资料 · 24</div>
+      <button class="sn-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="ell">全部文档</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg><span class="ell">最近上传</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 9 8.5"/></svg><span class="ell">已收藏</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">按课程</div>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">操作系统</span><span class="sn-time">7</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">数据结构</span><span class="sn-time">5</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">线性代数</span><span class="sn-time">3</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">计算机网络</span><span class="sn-time">4</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">概率论</span><span class="sn-time">3</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">高等数学</span><span class="sn-time">2</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">状态</div>
+      <button class="sn-item"><span class="badge doing" style="margin-right:2px">解析中</span><span class="ell">处理队列</span><span class="sn-time">3</span></button>
+      <button class="sn-item"><span class="badge err" style="margin-right:2px">失败</span><span class="ell">需要重试</span><span class="sn-time">1</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-docs-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">文档库</div><div class="ph-sub">共 24 份 · 3 份解析中 · 1 份需重试</div></div>
+    <div class="ph-actions">
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>新建文件夹</button>
+      <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>上传资料</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="tabs">
+      <button class="tab active">全部</button>
+      <button class="tab">PDF</button>
+      <button class="tab">录音</button>
+      <button class="tab">课件</button>
+      <button class="tab">图片</button>
+    </div>
+    <select class="sel"><option>全部课程</option><option>操作系统</option><option>数据结构</option></select>
+    <select class="sel"><option>全部状态</option><option>就绪</option><option>解析中</option><option>失败</option></select>
+    <input class="search" placeholder="搜索文件名…" style="margin-left:auto">
+    <div class="seg">
+      <button class="active" title="网格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+      <button title="列表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+    </div>
+  </div>
+
+  <div class="dgrid">
+    <div class="dcard uploading">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div></div>
+      <div class="dcard-name">操作系统-内存管理.pptx</div>
+      <div class="dcard-mask">
+        <span style="font-size:11.5px;color:var(--text-2)">上传中 12.4 / 18.6 MB</span>
+        <div class="pbar red"><i style="width:67%"></i></div>
+      </div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">第3章 操作系统-进程调度.pdf</div>
+      <div class="dcard-foot"><span>42 页</span><span>今天 14:32</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div><span class="badge doing">解析中 62%</span></div>
+      <div class="dcard-name">数据结构-红黑树课堂录音.m4a</div>
+      <div class="pbar" style="margin-top:2px"><i style="width:62%"></i></div>
+      <div class="dcard-foot"><span>58 分钟</span><span>今天 13:08</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-ppt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">线性代数-矩阵分解.pptx</div>
+      <div class="dcard-foot"><span>28 页</span><span>昨天 20:18</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">概率论-大数定律.pdf</div>
+      <div class="dcard-foot"><span>36 页</span><span>昨天 16:05</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">计算机网络-TCP三次握手.docx</div>
+      <div class="dcard-foot"><span>18 页</span><span>5月20日</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge err">失败</span></div>
+      <div class="dcard-name">英语-学术写作句型.pdf</div>
+      <div class="dcard-foot"><span>24 页</span><button class="btn btn-sm">重试</button></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">高等数学-级数收敛.pdf</div>
+      <div class="dcard-foot"><span>52 页</span><span>5月18日</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">物理-电磁感应板书.jpg</div>
+      <div class="dcard-foot"><span>6 张</span><span>5月18日</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-ppt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg></div><span class="badge doing">解析中 38%</span></div>
+      <div class="dcard-name">操作系统-内存管理.pptx</div>
+      <div class="pbar" style="margin-top:2px"><i style="width:38%"></i></div>
+      <div class="dcard-foot"><span>34 页</span><span>今天 14:50</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">数据结构-图论算法.pdf</div>
+      <div class="dcard-foot"><span>48 页</span><span>5月17日</span></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-top"><div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><span class="badge ok">就绪</span></div>
+      <div class="dcard-name">马克思主义原理-复习提纲.pdf</div>
+      <div class="dcard-foot"><span>30 页</span><span>5月16日</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--muted)">
+    <span>共 24 份</span>
+    <div style="margin-left:auto;display:flex;gap:4px;align-items:center">
+      <button class="btn btn-sm">上一页</button>
+      <button class="btn btn-sm btn-primary">1</button>
+      <button class="btn btn-sm">2</button>
+      <button class="btn btn-sm">3</button>
+      <button class="btn btn-sm">下一页</button>
+      <select class="sel" style="height:26px"><option>每页 12</option><option>每页 24</option></select>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：阅读器 ================= -->
+<template id="tpl-reader-subnav">
+  <div class="subnav-head"><span>第3章 操作系统</span></div>
+  <div class="subnav-body">
+    <div style="padding:0 8px 10px">
+      <div style="border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;box-shadow:var(--sh)">
+        <div style="height:104px;background:var(--head-bg);display:flex;align-items:center;justify-content:center;padding:10px">
+          <div style="width:100%;height:100%;background:#fff;border:1px solid #e8e2d9;border-radius:2px;padding:6px;display:flex;flex-direction:column;gap:3px">
+            <div style="height:4px;background:var(--line-2);border-radius:1px;width:60%"></div>
+            <div style="height:3px;background:#eee9e0;border-radius:1px"></div>
+            <div style="height:3px;background:#eee9e0;border-radius:1px"></div>
+            <div style="height:9px;background:#fdf0c9;border-radius:1px;border:1px solid #f0d78a"></div>
+            <div style="height:3px;background:#eee9e0;border-radius:1px"></div>
+            <div style="height:3px;background:#eee9e0;border-radius:1px;width:75%"></div>
+          </div>
+        </div>
+        <div style="padding:5px 8px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);display:flex;justify-content:space-between">
+          <span>第 37 页</span><span>共 42 页</span>
+        </div>
+      </div>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">目录</div>
+      <button class="sn-item"><span class="ell">1. 进程的基本概念</span></button>
+      <button class="sn-item"><span class="ell">2. 进程状态与转换</span></button>
+      <button class="sn-item"><span class="ell">3. 进程调度算法</span></button>
+      <button class="sn-item" style="padding-left:20px;font-size:12px"><span class="ell">3.1 先来先服务</span></button>
+      <button class="sn-item" style="padding-left:20px;font-size:12px"><span class="ell">3.2 短作业优先</span></button>
+      <button class="sn-item active" style="padding-left:20px;font-size:12px"><span class="ell">3.3 时间片轮转</span></button>
+      <button class="sn-item" style="padding-left:20px;font-size:12px"><span class="ell">3.4 优先级调度</span></button>
+      <button class="sn-item"><span class="ell">4. 线程与进程的区别</span></button>
+      <button class="sn-item"><span class="ell">5. 进程同步</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-reader-content">
+  <div class="content-toolbar" style="flex:0 0 auto;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--card)">
+    <button class="tb-icon" data-goto="docs" title="返回"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <div style="min-width:0">
+      <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">第3章 操作系统-进程调度.pdf</div>
+      <div style="font-size:10.5px;color:var(--muted)">42 页 · 186 个知识块</div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <button class="btn btn-sm">‹ 上一页</button>
+      <span style="font-size:12px;color:var(--text-2);padding:0 4px" class="num">37 / 42</span>
+      <button class="btn btn-sm">下一页 ›</button>
+      <div class="vsep"></div>
+      <button class="btn btn-sm">−</button>
+      <span style="font-size:12px;color:var(--text-2);width:38px;text-align:center" class="num">100%</span>
+      <button class="btn btn-sm">+</button>
+      <div class="vsep"></div>
+      <button class="btn btn-sm">导出笔记</button>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;background:#f0ece5;padding:20px 0">
+    <div style="width:620px;margin:0 auto;background:#fff;border:1px solid #e6e0d6;border-radius:2px;box-shadow:0 1px 4px rgba(44,40,37,.08);padding:48px 56px">
+      <div style="font-size:10.5px;color:#b3aba0;letter-spacing:.8px;margin-bottom:22px">第 3 章　操作系统 · 3.3 节</div>
+      <h1 style="font-size:19px;font-weight:700;line-height:1.45;margin-bottom:14px;letter-spacing:-.2px">3.3　时间片轮转调度</h1>
+      <p style="font-size:13.5px;line-height:2;color:#332e29;margin-bottom:13px;text-indent:2em;text-align:justify">
+        时间片轮转调度（Round Robin，RR）是一种抢占式的调度算法，其基本思想是让就绪队列中的进程按照到达顺序轮流获得一个固定的 CPU 时间片。系统为每个进程分配的时间片通常为 10～100 毫秒，当时间片用完而进程尚未结束时，该进程被强制剥夺处理机并重新排到就绪队列尾部。
+      </p>
+      <div style="position:relative;margin-bottom:13px">
+        <p style="font-size:13.5px;line-height:2;color:#332e29;text-indent:2em;text-align:justify;background:#fdf2c4;padding:8px 10px;border:1px solid #efd98d;border-radius:2px;margin:0">
+          <strong>时间片长度的选择直接决定算法性能。</strong>若时间片过大，致使每个进程都能在一个时间片内完成，则 RR 算法退化为先来先服务（FCFS）；若时间片过小，进程切换过于频繁，上下文切换的开销将占去大部分 CPU 时间，导致系统吞吐量显著下降。经验上时间片应略大于一次典型的交互所需的时间。
+        </p>
+        <span style="position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:9px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)">2</span>
+      </div>
+      <p style="font-size:13.5px;line-height:2;color:#332e29;margin-bottom:13px;text-indent:2em;text-align:justify">
+        相比 FCFS，RR 的优点是响应时间短、对交互式用户友好；其代价是额外的上下文切换开销，并且对长作业与短作业一视同仁，缺少优先级区分。
+      </p>
+      <div style="margin:18px 0 10px;padding:12px 14px;background:#faf8f4;border:1px solid #e9e3da;border-radius:3px">
+        <div style="font-size:10.5px;color:#948c82;margin-bottom:6px">公式 3-3　RR 平均周转时间</div>
+        <div style="font-family:Georgia,serif;font-size:14px;font-style:italic;color:#332e29">T = ( Σ(Cᵢ − Aᵢ) ) / n　，其中 q 为时间片</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:12px">
+        <caption style="caption-side:top;text-align:left;font-size:10.5px;color:#948c82;padding-bottom:6px">表 3-3　进程调度示例（q = 4）</caption>
+        <thead><tr style="border-bottom:1px solid #ccc5b8">
+          <th style="text-align:left;padding:6px 8px;font-weight:600;color:#5b544c">进程</th>
+          <th style="text-align:left;padding:6px 8px;font-weight:600;color:#5b544c">到达时间</th>
+          <th style="text-align:left;padding:6px 8px;font-weight:600;color:#5b544c">服务时间</th>
+          <th style="text-align:left;padding:6px 8px;font-weight:600;color:#5b544c">完成时间</th>
+        </tr></thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #ece7de"><td style="padding:6px 8px">P1</td><td style="padding:6px 8px">0</td><td style="padding:6px 8px">8</td><td style="padding:6px 8px">12</td></tr>
+          <tr style="border-bottom:1px solid #ece7de"><td style="padding:6px 8px">P2</td><td style="padding:6px 8px">1</td><td style="padding:6px 8px">4</td><td style="padding:6px 8px">8</td></tr>
+          <tr style="border-bottom:1px solid #ece7de"><td style="padding:6px 8px">P3</td><td style="padding:6px 8px">2</td><td style="padding:6px 8px">9</td><td style="padding:6px 8px">21</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:40px;padding-top:12px;border-top:1px solid #ece7de;font-size:10.5px;color:#b3aba0;display:flex;justify-content:space-between">
+        <span>操作系统（第 4 版）</span><span>37</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-reader-ai">
+  <div class="ai-head">
+    <span class="ai-head-t">关于：时间片轮转</span>
+    <button class="tb-icon" style="margin-left:auto" title="新建对话"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="ai-body">
+    <div class="msg user"><div class="bubble">时间片轮转的时间片设多大合适？</div></div>
+    <div class="msg ai">
+      <div class="msg-head"><span class="badge l2">L2 · 给你提示</span></div>
+      <div class="bubble">先想一个问题：时间片太大它会退化成哪种算法？太小又会发生什么？答案就在你正在读的这一页里。</div>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.37</em></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.38</em></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>课堂录音 <em>12:35</em></span>
+      </div>
+      <div class="msg-meta"><span>1,284 tokens · 约 0.0023 元</span></div>
+      <div class="mfb"><button>这次我独立想通了 ✓</button><button>还是没懂，详细讲讲</button></div>
+    </div>
+    <div class="msg user"><div class="bubble">太大了会变成先来先服务吧</div></div>
+    <div class="msg ai">
+      <div class="msg-head"><span class="badge l1">L1 · 直接解答</span></div>
+      <div class="bubble">对。时间片过大 → 退化为 FCFS；过小 → 上下文切换开销压过收益，吞吐下降。经验值：略大于一次典型交互所需时间。</div>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.38</em></span>
+      </div>
+      <div class="msg-meta"><span>842 tokens · 约 0.0015 元</span></div>
+    </div>
+  </div>
+  <div class="ai-foot">
+    <div class="ai-note">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8.01"/></svg>
+      点击证据芯片可跳转到原文位置
+    </div>
+    <div class="composer">
+      <textarea placeholder="针对这一页提问…"></textarea>
+      <div class="composer-bar">
+        <button class="pill-sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>帮助强度：给提示</button>
+        <div class="spacer"></div>
+        <button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：对话 ================= -->
+<template id="tpl-chat-subnav">
+  <div class="subnav-head"><span>对话</span></div>
+  <div class="subnav-body" style="padding-top:0">
+    <button class="sn-new"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新对话</button>
+    <div class="sn-group">
+      <div class="sn-label">今天</div>
+      <button class="sn-item active"><span class="ell">进程调度和线程调度的区别</span></button>
+      <button class="sn-item"><span class="ell">红黑树删除的三种情况</span></button>
+      <button class="sn-item"><span class="ell">矩阵特征值怎么求</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">昨天</div>
+      <button class="sn-item"><span class="ell">TCP 三次握手为什么不能是两次</span></button>
+      <button class="sn-item"><span class="ell">大数定律与中心极限定理</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">更早</div>
+      <button class="sn-item"><span class="ell">期末复习重点梳理</span></button>
+      <button class="sn-item"><span class="ell">级数收敛判别法总结</span></button>
+      <button class="sn-item"><span class="ell">进程同步与信号量</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-chat-content">
+  <div style="flex:0 0 auto;height:46px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--card)">
+    <div style="font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:220px">进程调度和线程调度的区别</div>
+    <span class="chip" style="flex:0 0 auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统.pdf</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:5px;flex:0 0 auto">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">帮助强度</span>
+      <button class="pill-sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>提示<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:20px 24px">
+    <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+
+      <div class="msg user"><div class="bubble" style="max-width:78%">进程调度和线程调度到底有什么区别？我老是搞混。</div></div>
+
+      <div class="msg ai">
+        <div class="msg-head">
+          <span class="badge l2">L2 · 给你提示</span>
+          <span style="font-size:10.5px;color:var(--muted)">该知识点你近 3 次提问都用了提示，本次继续引导</span>
+        </div>
+        <div class="bubble" style="max-width:82%">
+          先从"切换的对象"想：进程切换要换什么？线程切换又要换什么？<br><br>
+          提示一句——一个涉及地址空间，一个不涉及。那么切换成本谁更高？差在哪？
+        </div>
+        <div class="chips">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.14</em></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.16</em></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>课堂录音 <em>08:22</em></span>
+        </div>
+        <div class="msg-meta"><span>1,052 tokens · 约 0.0019 元</span></div>
+        <div class="mfb"><button>这次我独立想通了 ✓</button><button>还是没懂，详细讲讲</button></div>
+      </div>
+
+      <div class="msg user"><div class="bubble" style="max-width:78%">进程切换要换页表，线程不用，所以线程更轻。</div></div>
+
+      <div class="msg ai">
+        <div class="msg-head"><span class="badge l1">L1 · 直接解答</span></div>
+        <div class="bubble" style="max-width:82%">
+          对，抓住关键了。补充两点：<br><br>
+          ① 进程切换要保存/恢复完整上下文（页表基址、寄存器组、内核栈），还要刷 TLB，代价高；线程切换同进程内只需换寄存器与栈指针，地址空间不变。<br><br>
+          ② 因此同一进程内的线程切换通常比进程切换快一个数量级。
+        </div>
+        <div class="chips">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.17</em></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 <em>p.19</em></span>
+        </div>
+        <div class="msg-meta"><span>1,468 tokens · 约 0.0026 元</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="flex:0 0 auto;padding:12px 24px 16px;border-top:1px solid var(--line);background:var(--card)">
+    <div style="max-width:720px;margin:0 auto">
+      <div class="composer">
+        <textarea placeholder="继续问点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <div class="composer-bar">
+          <button class="pill-sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.05 12.25 20.2a5.5 5.5 0 0 1-7.78-7.78l9.19-9.19a3.67 3.67 0 0 1 5.19 5.19l-9.2 9.19a1.83 1.83 0 0 1-2.59-2.59l8.49-8.48"/></svg>附件</button>
+          <button class="pill-sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>提示</button>
+          <div class="spacer"></div>
+          <span style="font-size:10.5px;color:var(--muted-2);margin-right:6px">帮助强度会随你的学习状态自动调节</span>
+          <button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-chat-ai">
+  <div class="ai-head"><span class="ai-head-t">学习状态</span></div>
+  <div class="ai-body">
+    <div class="card"><div class="card-head" style="padding:9px 12px"><span class="card-title" style="font-size:12.5px">当前知识点</span></div>
+      <div class="card-body" style="padding:10px 12px">
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:2px">进程与线程的区别</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">操作系统 · 第3章</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)">
+          <span>掌握度</span><div class="pbar" style="flex:1"><i style="width:64%;background:var(--green)"></i></div><span class="num" style="color:var(--text)">64%</span>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head" style="padding:9px 12px"><span class="card-title" style="font-size:12.5px">本次对话</span></div>
+      <div class="card-body" style="padding:10px 12px;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:var(--text-2)">
+        <div style="display:flex;justify-content:space-between"><span>提问轮次</span><b class="num">4</b></div>
+        <div style="display:flex;justify-content:space-between"><span>使用提示</span><b class="num" style="color:var(--amber)">2 次</b></div>
+        <div style="display:flex;justify-content:space-between"><span>证据引用</span><b class="num">5 条</b></div>
+        <div style="display:flex;justify-content:space-between"><span>消耗</span><b class="num">0.0068 元</b></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head" style="padding:9px 12px"><span class="card-title" style="font-size:12.5px">为什么这次给提示</span></div>
+      <div class="card-body" style="padding:10px 12px;font-size:11.5px;line-height:1.75;color:var(--text-2)">
+        该知识点你最近 3 次提问均使用提示，且自测正确率 45%。系统判断：直接给答案会降低你的独立完成率，因此降为引导。
+        <div style="margin-top:8px"><button class="btn btn-sm btn-block">改为直接解答</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：复习 ================= -->
+<template id="tpl-review-subnav">
+  <div class="subnav-head"><span>复习队列</span></div>
+  <div class="subnav-body">
+    <div style="padding:0 8px 10px">
+      <div style="background:var(--primary-soft);border:1px solid var(--primary-line);border-radius:6px;padding:10px">
+        <div style="font-size:11px;color:var(--primary);font-weight:600;margin-bottom:6px">今日进度</div>
+        <div style="display:flex;align-items:baseline;gap:4px"><span class="num" style="font-size:20px;font-weight:700;color:var(--primary)">4</span><span style="font-size:11.5px;color:var(--muted)">/ 16 已完成</span></div>
+        <div class="pbar" style="margin-top:8px"><i style="width:25%;background:var(--primary)"></i></div>
+      </div>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">接下来</div>
+      <button class="sn-item active"><span class="ell">RR 调度的最坏响应时间</span><span class="sn-time">当前</span></button>
+      <button class="sn-item"><span class="ell">红黑树的五种性质</span></button>
+      <button class="sn-item"><span class="ell">特征值与特征向量</span></button>
+      <button class="sn-item"><span class="ell">TCP 拥塞控制</span></button>
+      <button class="sn-item"><span class="ell">大数定律的三种形式</span></button>
+      <button class="sn-item"><span class="ell">级数收敛判别</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">已完成</div>
+      <button class="sn-item" style="opacity:.6"><span class="ell">进程状态转换</span><span class="sn-time">✓</span></button>
+      <button class="sn-item" style="opacity:.6"><span class="ell">进程与线程区别</span><span class="sn-time">✓</span></button>
+      <button class="sn-item" style="opacity:.6"><span class="ell">矩阵乘法复杂度</span><span class="sn-time">✓</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-review-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">复习</div><div class="ph-sub">第 3 / 16 个知识点 · 今天还剩 12 个</div></div>
+    <div class="ph-actions"><button class="btn">跳过</button><button class="btn">暂停</button></div>
+  </div>
+  <div style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px">
+      <span>本轮进度</span><span>已完成 4 个 · 独立完成率 75%</span>
+    </div>
+    <div class="pbar" style="height:6px"><i style="width:25%;background:var(--primary)"></i></div>
+  </div>
+
+  <div class="card" style="box-shadow:var(--sh-2)">
+    <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)">
+      <span class="badge wait" style="background:var(--blue-soft);color:var(--blue)">操作系统</span>
+      <span style="font-size:11px;color:var(--muted)">KP-032 · 难度 中</span>
+      <button class="btn btn-sm" style="margin-left:auto">标记为已掌握</button>
+    </div>
+    <div style="padding:26px 32px">
+      <div style="font-size:15px;line-height:1.85;color:var(--text);margin-bottom:20px;font-weight:550">
+        时间片轮转调度中，若时间片设为 q，某进程需要 CPU 时间 t，它能保证的最坏响应时间是多少？
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--primary);background:var(--primary-soft);border-radius:7px;cursor:pointer">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--primary);color:#fff;font-size:11px;display:grid;place-items:center;flex:0 0 20px">A</span>
+          <span style="font-size:13px">(⌈t/q⌉) × q</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--hover-bg);color:var(--text-2);font-size:11px;display:grid;place-items:center;flex:0 0 20px">B</span>
+          <span style="font-size:13px">t + q</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--hover-bg);color:var(--text-2);font-size:11px;display:grid;place-items:center;flex:0 0 20px">C</span>
+          <span style="font-size:13px">n × q（n 为进程数）</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--hover-bg);color:var(--text-2);font-size:11px;display:grid;place-items:center;flex:0 0 20px">D</span>
+          <span style="font-size:13px">取决于就绪队列长度</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--bubble-ai)">
+      <span style="font-size:11.5px;color:var(--muted)">本题你已连续 2 次使用提示</span>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn">查看知识点</button>
+        <button class="btn btn-primary">提交答案</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-review-ai">
+  <div class="ai-head"><span class="ai-head-t">本次复习</span></div>
+  <div class="ai-body">
+    <div class="stats" style="grid-template-columns:1fr;gap:8px;margin:0">
+      <div class="stat" style="padding:10px 12px"><div class="stat-ico i-green" style="width:30px;height:30px;flex:0 0 30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="stat-val num" style="font-size:18px">3</div><div class="stat-lab">答对</div></div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-ico i-amber" style="width:30px;height:30px;flex:0 0 30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><div><div class="stat-val num" style="font-size:18px">1</div><div class="stat-lab">用了提示</div></div></div>
+      <div class="stat" style="padding:10px 12px"><div class="stat-ico i-red" style="width:30px;height:30px;flex:0 0 30px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div><div class="stat-val num" style="font-size:18px">1</div><div class="stat-lab">答错</div></div></div>
+    </div>
+    <div class="card"><div class="card-head" style="padding:9px 12px"><span class="card-title" style="font-size:12.5px">这道题为什么难</span></div>
+      <div class="card-body" style="padding:10px 12px;font-size:11.5px;line-height:1.75;color:var(--text-2)">
+        你在"最坏响应时间"与"平均周转时间"两个概念上容易混淆。前者关心单个进程从到达到首次获得 CPU 的等待，后者是整体指标。
+        <div style="margin-top:8px"><button class="btn btn-sm btn-block">看相关知识点</button></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head" style="padding:9px 12px"><span class="card-title" style="font-size:12.5px">本组来源</span></div>
+      <div class="card-body" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:11.5px">
+        <div style="display:flex;align-items:center;gap:6px;color:var(--text-2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>第3章 操作系统 p.37</div>
+        <div style="display:flex;align-items:center;gap:6px;color:var(--text-2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>课堂录音 12:35</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：统计 ================= -->
+<template id="tpl-stats-subnav">
+  <div class="subnav-head"><span>学习统计</span></div>
+  <div class="subnav-body">
+    <div class="sn-group">
+      <div class="sn-label">报表</div>
+      <button class="sn-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><polyline points="7 15 11 10 15 13 19 6"/></svg><span class="ell">总览</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="ell">帮助强度</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg><span class="ell">知识点掌握</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="ell">学习时长</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="ell">消耗明细</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">导出</div>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="ell">导出 PDF 报告</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg><span class="ell">导出 CSV 数据</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-stats-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">学习统计</div><div class="ph-sub">近 30 天 · 数据更新于 今天 14:32</div></div>
+    <div class="ph-actions">
+      <div class="seg" style="height:28px">
+        <button style="width:auto;padding:0 10px;font-size:11.5px">7 天</button>
+        <button class="active" style="width:auto;padding:0 10px;font-size:11.5px">30 天</button>
+        <button style="width:auto;padding:0 10px;font-size:11.5px">全部</button>
+      </div>
+      <button class="btn">导出报告</button>
+    </div>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat"><div class="stat-ico i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></div><div><div class="stat-val num" style="font-size:19px">248</div><div class="stat-lab">累计提问</div></div><div class="stat-trend up">↑12%</div></div>
+    <div class="stat"><div class="stat-ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div><div class="stat-val num" style="font-size:19px">68<span style="font-size:12px;color:var(--muted)">%</span></div><div class="stat-lab">独立完成率</div></div><div class="stat-trend up">↑8%</div></div>
+    <div class="stat"><div class="stat-ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="stat-val num" style="font-size:19px">24</div><div class="stat-lab">文档处理</div></div><div class="stat-trend flat">—</div></div>
+    <div class="stat"><div class="stat-ico i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="stat-val num" style="font-size:19px">0.87<span style="font-size:12px;color:var(--muted)">元</span></div><div class="stat-lab">累计消耗 · 3.2万 tokens</div></div><div class="stat-trend flat">—</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head">
+      <span class="card-title">帮助强度 与 独立完成率</span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:5px"><i style="width:14px;height:2.5px;background:var(--primary);border-radius:2px;display:block"></i>独立完成率</span>
+        <span style="display:flex;align-items:center;gap:5px"><i style="width:14px;height:1.5px;background:#b3aba0;display:block"></i>求助次数</span>
+      </div>
+    </div>
+    <div class="card-body" style="padding:16px 14px 8px">
+      <svg viewBox="0 0 680 240" style="width:100%;height:240px">
+        <line x1="42" y1="20" x2="42" y2="200" class="chart-g"/>
+        <line x1="42" y1="200" x2="660" y2="200" class="chart-g"/>
+        <line x1="42" y1="155" x2="660" y2="155" class="chart-g2"/>
+        <line x1="42" y1="110" x2="660" y2="110" class="chart-g2"/>
+        <line x1="42" y1="65" x2="660" y2="65" class="chart-g2"/>
+        <text x="34" y="204" font-size="9" class="chart-t" text-anchor="end">0</text>
+        <text x="34" y="159" font-size="9" class="chart-t" text-anchor="end">25</text>
+        <text x="34" y="114" font-size="9" class="chart-t" text-anchor="end">50</text>
+        <text x="34" y="69" font-size="9" class="chart-t" text-anchor="end">75</text>
+        <text x="34" y="24" font-size="9" class="chart-t" text-anchor="end">100</text>
+        <polyline points="60,132 130,126 200,118 270,112 340,104 410,98 480,90 550,84 620,76" fill="none" class="chart-m"/>
+        <circle cx="60" cy="132" r="2.5" class="chart-pt"/><circle cx="130" cy="126" r="2.5" class="chart-pt"/><circle cx="200" cy="118" r="2.5" class="chart-pt"/>
+        <circle cx="270" cy="112" r="2.5" class="chart-pt"/><circle cx="340" cy="104" r="2.5" class="chart-pt"/><circle cx="410" cy="98" r="2.5" class="chart-pt"/>
+        <circle cx="480" cy="90" r="2.5" class="chart-pt"/><circle cx="550" cy="84" r="2.5" class="chart-pt"/><circle cx="620" cy="76" r="2.5" class="chart-pt"/>
+        <polyline points="60,72 130,80 200,74 270,92 340,86 410,100 480,94 550,108 620,102" fill="none" class="chart-d"/>
+        <text x="60" y="216" font-size="9" class="chart-t" text-anchor="middle">4/23</text>
+        <text x="200" y="216" font-size="9" class="chart-t" text-anchor="middle">4/30</text>
+        <text x="340" y="216" font-size="9" class="chart-t" text-anchor="middle">5/7</text>
+        <text x="480" y="216" font-size="9" class="chart-t" text-anchor="middle">5/14</text>
+        <text x="620" y="216" font-size="9" class="chart-t" text-anchor="middle">5/21</text>
+      </svg>
+      <div style="font-size:11px;color:var(--muted);padding:0 4px 8px">独立完成率从 52% 上升到 68% —— 说明你对提示的依赖在下降。</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-head"><span class="card-title">知识点掌握度</span><span class="card-sub">按薄弱排序</span></div>
+      <div class="card-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">级数收敛判别</span><span class="badge wait" style="font-size:10px">高数</span><div class="pbar" style="flex:1"><i style="width:38%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">38%</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">大数定律</span><span class="badge wait" style="font-size:10px">概率</span><div class="pbar" style="flex:1"><i style="width:45%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">45%</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">特征值计算</span><span class="badge wait" style="font-size:10px">线代</span><div class="pbar" style="flex:1"><i style="width:61%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">61%</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">红黑树性质</span><span class="badge wait" style="font-size:10px">数构</span><div class="pbar" style="flex:1"><i style="width:74%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">74%</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">TCP 三次握手</span><span class="badge wait" style="font-size:10px">计网</span><div class="pbar" style="flex:1"><i style="width:88%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">88%</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:104px;font-size:12px;flex:0 0 104px">进程状态转换</span><span class="badge wait" style="font-size:10px">操统</span><div class="pbar" style="flex:1"><i style="width:92%"></i></div><span class="num" style="font-size:11.5px;color:var(--muted);width:32px;text-align:right">92%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">最近 7 天消耗</span><span class="card-sub">0.21 元</span></div>
+      <div class="card-body" style="padding:12px 14px">
+        <svg viewBox="0 0 260 130" style="width:100%;height:130px">
+          <line x1="20" y1="110" x2="250" y2="110" class="chart-g"/>
+          <rect x="34" y="62" width="20" height="48" class="chart-bar" rx="2"/>
+          <rect x="66" y="48" width="20" height="62" class="chart-bar" rx="2"/>
+          <rect x="98" y="74" width="20" height="36" class="chart-bar" rx="2"/>
+          <rect x="130" y="40" width="20" height="70" class="chart-bar" rx="2"/>
+          <rect x="162" y="56" width="20" height="54" class="chart-bar" rx="2"/>
+          <rect x="194" y="80" width="20" height="30" class="chart-bar" rx="2"/>
+          <rect x="226" y="88" width="20" height="22" class="chart-bar" rx="2"/>
+          <text x="44" y="124" font-size="9" class="chart-t" text-anchor="middle">一</text>
+          <text x="76" y="124" font-size="9" class="chart-t" text-anchor="middle">二</text>
+          <text x="108" y="124" font-size="9" class="chart-t" text-anchor="middle">三</text>
+          <text x="140" y="124" font-size="9" class="chart-t" text-anchor="middle">四</text>
+          <text x="172" y="124" font-size="9" class="chart-t" text-anchor="middle">五</text>
+          <text x="204" y="124" font-size="9" class="chart-t" text-anchor="middle">六</text>
+          <text x="236" y="124" font-size="9" class="chart-t" text-anchor="middle">日</text>
+        </svg>
+        <div style="font-size:11px;color:var(--muted);text-align:center">本周 0.21 元 · 6,840 tokens</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-stats-ai">
+  <div class="ai-head"><span class="ai-head-t">AI 解读</span></div>
+  <div class="ai-body">
+    <div class="msg ai">
+      <div class="bubble" style="background:var(--primary-soft);border-color:var(--primary-line)">
+        <strong style="color:var(--primary)">本周最重要的变化</strong><br>
+        你的独立完成率从 52% 升到 68%，同时求助次数下降了 18%。这两个数字同时往好的方向走，说明你不是"不问不问"，而是"问得更准、更少依赖"。
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>最该补的三个点</strong><br>
+        ① 级数收敛判别 38% —— 建议先分清比值法与根值法的适用边界<br>
+        ② 大数定律 45% —— 你和大数定律混淆的是"依概率收敛"这个说法<br>
+        ③ 特征值计算 61% —— 计算本身没错，卡在行列式展开
+      </div>
+      <div class="chips">
+        <span class="chip">高等数学 <em>p.52</em></span>
+        <span class="chip">概率论 <em>p.36</em></span>
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>一个提醒</strong><br>
+        你在 23:00 之后的提问占 34%，且这些时段的提示使用率明显偏高。不是效率问题，是状态问题。
+      </div>
+    </div>
+  </div>
+  <div class="ai-foot">
+    <div class="composer">
+      <textarea placeholder="问问数据背后的事…"></textarea>
+      <div class="composer-bar"><div class="spacer"></div><button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：设置 · 模型配置 ================= -->
+<template id="tpl-settings-subnav">
+  <div class="subnav-head"><span>设置</span></div>
+  <div class="subnav-body">
+    <div class="sn-group">
+      <div class="sn-label">模型</div>
+      <button class="sn-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg><span class="ell">模型配置</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="ell">帮助强度</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg><span class="ell">语音识别</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">通用</div>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 0 0 18 15 15 0 0 0 0-18"/><line x1="3" y1="12" x2="21" y2="12"/></svg><span class="ell">外观主题</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="ell">隐私与数据</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="ell">导入导出</span></button>
+      <button class="sn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8.01"/></svg><span class="ell">关于</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-settings-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">模型配置</div><div class="ph-sub">使用你自己的 API Key。密钥加密存储，不会上传、不会写入日志。</div></div>
+    <div class="ph-actions"><button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增配置</button></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><span class="card-title">选择厂商</span><span class="card-sub">选中后自动填写 Base URL</span></div>
+    <div class="card-body" style="padding:12px 14px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+        <div style="border:1.5px solid var(--primary);background:var(--primary-soft);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600;color:var(--primary)">DeepSeek</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">api.deepseek.com</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">OpenAI</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">api.openai.com</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">阿里通义</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">dashscope.aliyuncs.com</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">智谱 GLM</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">open.bigmodel.cn</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">Moonshot</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">api.moonshot.cn</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">硅基流动</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">api.siliconflow.cn</div>
+        </div>
+        <div style="border:1px solid var(--line);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer">
+          <div style="font-size:12.5px;font-weight:600">本地 Ollama</div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">localhost:11434</div>
+        </div>
+        <div style="border:1px dashed var(--line-2);background:var(--card);border-radius:7px;padding:9px 11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:12px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>自定义
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-head"><span class="card-title">连接参数</span></div>
+      <div class="card-body" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">配置名称</label>
+          <input class="search" style="width:100%;padding-left:10px;background:var(--card)" value="我的 DeepSeek">
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">用途</label>
+          <div class="seg" style="height:28px;width:100%">
+            <button style="width:auto;flex:1;padding:0 6px;font-size:11.5px" class="active">对话</button>
+            <button style="width:auto;flex:1;padding:0 6px;font-size:11.5px">向量</button>
+            <button style="width:auto;flex:1;padding:0 6px;font-size:11.5px">语音</button>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">Base URL</label>
+          <input class="search" style="width:100%;padding-left:10px;background:var(--card);font-family:ui-monospace,Consolas,monospace;font-size:11.5px" value="https://api.deepseek.com/v1">
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">API Key</label>
+          <div style="position:relative">
+            <input class="search" type="password" style="width:100%;padding-left:10px;background:var(--card);font-family:ui-monospace,Consolas,monospace;font-size:11.5px" value="sk-9f2a1c7e4b8d3f6a0e5c2b9d">
+            <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--green);display:flex;align-items:center;gap:3px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>已加密
+            </span>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px">密钥使用 AES-256-GCM 加密存储，仅在调用时于内存解密</div>
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">模型</label>
+          <select class="sel" style="width:100%"><option>deepseek-chat</option><option>deepseek-reasoner</option></select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:2px">
+          <button class="btn">测试连接</button>
+          <button class="btn btn-primary">保存配置</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-head">
+          <span class="badge ok" style="background:var(--green-soft);color:var(--green)">连接成功</span>
+          <span class="card-sub" style="margin-left:auto" class="num">延迟 412 ms</span>
+        </div>
+        <div class="card-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--muted)">可用模型</span><span>deepseek-chat、deepseek-reasoner</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--muted)">最小调用</span><span class="num">输入 12 / 输出 8 tokens</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--muted)">试调用消耗</span><span class="num">约 0.0001 元</span></div>
+          <div style="border-top:1px solid var(--line);padding-top:9px;margin-top:1px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">能力探测</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge ok">流式输出</span>
+              <span class="badge ok">JSON 模式</span>
+              <span class="badge ok">System 角色</span>
+              <span class="badge wait">工具调用 未支持</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">已配置的模型</span><span class="card-sub">3 个</span></div>
+        <div class="rows">
+          <div class="row" style="height:56px">
+            <div class="row-ico" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></div>
+            <div class="row-main"><div class="row-name">我的 DeepSeek</div><div class="row-meta"><span>deepseek-chat</span><span>sk-****9f2a</span></div></div>
+            <div class="row-right"><span class="badge ok">默认</span></div>
+          </div>
+          <div class="row" style="height:56px">
+            <div class="row-ico" style="background:#f2eef8;color:#7a5aa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <div class="row-main"><div class="row-name">向量 · bge-m3</div><div class="row-meta"><span>BAAI/bge-m3</span><span>1024 维</span></div></div>
+            <div class="row-right"><span class="badge ok">就绪</span></div>
+          </div>
+          <div class="row" style="height:56px">
+            <div class="row-ico" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+            <div class="row-main"><div class="row-name">语音 · 通义听悟</div><div class="row-meta"><span>paraformer-v2</span><span>sk-****3c7d</span></div></div>
+            <div class="row-right"><span class="badge err">校验失败</span><button class="btn btn-sm">重测</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-settings-ai">
+  <div class="ai-head"><span class="ai-head-t">配置说明</span></div>
+  <div class="ai-body">
+    <div class="msg ai">
+      <div class="bubble" style="background:var(--primary-soft);border-color:var(--primary-line)">
+        <strong style="color:var(--primary)">为什么用你自己的 Key</strong><br>
+        你的课件和笔记不出这台机器。我们不中转、不留存、不训练。每次调用的请求直接由客户端发往你选择的厂商。
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>省钱建议</strong><br>
+        · 日常答疑用便宜的模型（如 deepseek-chat）<br>
+        · 长文档总结再切到强模型<br>
+        · 向量模型只需配一次，切换后需重建索引
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>注意</strong><br>
+        向量模型的维度必须与模型实际输出一致（如 bge-m3 是 1024 维）。填错会导致检索全部失败。
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：设置 · 偏好与数据 ================= -->
+<template id="tpl-prefs-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">偏好与数据</div><div class="ph-sub">控制 AI 的介入强度、外观，以及你的数据去向</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><span class="card-title">帮助强度</span><span class="card-sub">决定 AI 给答案的积极程度</span></div>
+    <div class="card-body" style="padding:16px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+        <span style="font-size:11.5px;color:var(--muted)">保守</span>
+        <div style="flex:1;height:6px;background:var(--sunken);border-radius:3px;position:relative">
+          <div style="position:absolute;left:0;top:0;height:100%;width:58%;background:var(--primary);border-radius:3px"></div>
+          <div style="position:absolute;left:58%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.15)"></div>
+        </div>
+        <span style="font-size:11.5px;color:var(--muted)">积极</span>
+        <span class="badge l2" style="margin-left:6px">当前：偏向提示</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--bubble-ai)">
+          <div style="font-size:11.5px;font-weight:600;margin-bottom:3px">直答优先</div>
+          <div style="font-size:10.5px;color:var(--muted);line-height:1.6">先给答案，再解释。适合赶时间。</div>
+        </div>
+        <div style="border:1.5px solid var(--primary);border-radius:7px;padding:10px;background:var(--primary-soft)">
+          <div style="font-size:11.5px;font-weight:600;margin-bottom:3px;color:var(--primary)">提示优先（当前）</div>
+          <div style="font-size:10.5px;color:var(--muted);line-height:1.6">先给方向和检查点，需要时才展开。</div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--bubble-ai)">
+          <div style="font-size:11.5px;font-weight:600;margin-bottom:3px">引导优先</div>
+          <div style="font-size:10.5px;color:var(--muted);line-height:1.6">只反问，不给答案。适合冲刺期。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-head"><span class="card-title">外观</span></div>
+      <div class="card-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:12.5px">主题</div><div style="font-size:11px;color:var(--muted)">暖色浅色 / 深色</div></div>
+          <div class="seg" style="height:28px"><button style="width:auto;padding:0 10px;font-size:11.5px" class="active">浅色</button><button style="width:auto;padding:0 10px;font-size:11.5px">深色</button><button style="width:auto;padding:0 10px;font-size:11.5px">跟随系统</button></div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:11px;display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:12.5px">阅读区字号</div><div style="font-size:11px;color:var(--muted)">仅影响 PDF 与长文</div></div>
+          <div class="seg" style="height:28px"><button style="width:auto;padding:0 10px;font-size:11.5px">小</button><button style="width:auto;padding:0 10px;font-size:11.5px" class="active">中</button><button style="width:auto;padding:0 10px;font-size:11.5px">大</button></div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:11px;display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:12.5px">侧栏默认展开</div><div style="font-size:11px;color:var(--muted)">启动时自动显示 AI 面板</div></div>
+          <div style="width:34px;height:19px;border-radius:12px;background:var(--primary);position:relative;cursor:pointer"><span style="position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">数据与隐私</span></div>
+      <div class="card-body" style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:12.5px">对话保留期</div><div style="font-size:11px;color:var(--muted)">到期自动物理删除</div></div>
+          <select class="sel"><option>30 天</option><option>90 天</option><option>永久</option></select>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:11px;display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:12.5px">参与模型改进</div><div style="font-size:11px;color:var(--muted)">默认关闭，关闭后数据不离开本机</div></div>
+          <div style="width:34px;height:19px;border-radius:12px;background:var(--line-2);position:relative;cursor:pointer"><span style="position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff"></span></div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:11px;display:flex;gap:8px">
+          <button class="btn btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>导出全部数据</button>
+          <button class="btn btn-sm" style="color:var(--red);border-color:var(--primary-line)">清空本地数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><span class="card-title">索引状态</span><span class="card-sub">切换向量模型后必须重建</span></div>
+    <div class="card-body" style="padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--text-2);margin-bottom:10px">
+        <span class="badge ok">已就绪</span>
+        <span>24 份文档 · 4,216 个知识块 · 索引模型 bge-m3 (1024 维)</span>
+        <button class="btn btn-sm" style="margin-left:auto">重建全部索引</button>
+      </div>
+      <div class="pbar"><i style="width:100%;background:var(--green)"></i></div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：首次引导 ================= -->
+<template id="tpl-onboarding-content">
+  <div style="max-width:720px;margin:0 auto;padding:36px 0">
+    <div style="text-align:center;margin-bottom:30px">
+      <div style="width:54px;height:54px;border-radius:15px;background:var(--primary);display:grid;place-items:center;margin:0 auto 14px;color:#fff">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div style="font-size:21px;font-weight:700;letter-spacing:-.3px;margin-bottom:5px">欢迎使用 LearnAssist</div>
+      <div style="font-size:12.5px;color:var(--muted)">三步开始：配一个模型、传一份资料、问第一个问题</div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:26px">
+      <div style="flex:1;display:flex;align-items:center;gap:9px">
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600">1</div>
+        <span style="font-size:12px;font-weight:600">配置模型</span>
+      </div>
+      <div style="flex:0 0 40px;height:1px;background:var(--line-2);margin:0 6px"></div>
+      <div style="flex:1;display:flex;align-items:center;gap:9px;opacity:.45">
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--line-2);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600">2</div>
+        <span style="font-size:12px">上传资料</span>
+      </div>
+      <div style="flex:0 0 40px;height:1px;background:var(--line-2);margin:0 6px"></div>
+      <div style="flex:1;display:flex;align-items:center;gap:9px;opacity:.45">
+        <div style="width:26px;height:26px;border-radius:50%;background:var(--line-2);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600">3</div>
+        <span style="font-size:12px">开始提问</span>
+      </div>
+    </div>
+
+    <div class="card" style="box-shadow:var(--sh-2)">
+      <div class="card-head"><span class="card-title">选择你的模型服务</span><span class="card-sub">使用你自己的 API Key，数据不经过我们</span></div>
+      <div class="card-body" style="padding:14px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px">
+          <div style="border:1.5px solid var(--primary);background:var(--primary-soft);border-radius:7px;padding:11px;cursor:pointer">
+            <div style="font-size:12.5px;font-weight:600;color:var(--primary);margin-bottom:2px">DeepSeek</div>
+            <div style="font-size:10.5px;color:var(--muted);line-height:1.5">便宜、中文强<br>推荐新手首选</div>
+          </div>
+          <div style="border:1px solid var(--line);border-radius:7px;padding:11px;cursor:pointer">
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:2px">OpenAI</div>
+            <div style="font-size:10.5px;color:var(--muted);line-height:1.5">能力强<br>需海外支付</div>
+          </div>
+          <div style="border:1px solid var(--line);border-radius:7px;padding:11px;cursor:pointer">
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:2px">本地 Ollama</div>
+            <div style="font-size:10.5px;color:var(--muted);line-height:1.5">完全离线<br>需要显卡</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <label style="font-size:11.5px;color:var(--text-2);display:block;margin-bottom:4px">API Key</label>
+            <input class="search" type="password" placeholder="sk-…" style="width:100%;padding-left:10px;background:var(--card);font-family:ui-monospace,Consolas,monospace">
+            <div style="font-size:10.5px;color:var(--muted);margin-top:4px">在 platform.deepseek.com 创建，形如 sk- 开头的字符串</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn">测试连接</button>
+            <button class="btn btn-primary">保存并继续</button>
+            <button class="btn btn-ghost" style="margin-left:auto">稍后配置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:16px;line-height:1.8">
+      密钥使用 AES-256-GCM 加密存储，仅在发起请求时于内存中解密<br>
+      我们不中转、不留存、不用于训练
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：空态合集 ================= -->
+<template id="tpl-empty-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">空状态</div><div class="ph-sub">每一处"什么都没有"，都应该告诉用户下一步做什么</div></div>
+  </div>
+
+  <div class="state-grid">
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>文档库 · 首次进入<span class="state-tag">空态</span></div>
+      <div class="state-body">
+        <div class="state-ico gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="state-t">还没有任何资料</div>
+        <div class="state-d">上传课件、课堂录音或板书照片。AI 会把它们整理成一份每个结论都能点回原文的笔记。</div>
+        <div class="state-acts">
+          <button class="btn btn-primary btn-sm">上传第一份资料</button>
+          <button class="btn btn-sm">看看示例</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted-2);margin-top:2px">支持 PDF / PPTX / 图片 / 音频，单份最大 100MB</div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>对话 · 新会话<span class="state-tag">空态</span></div>
+      <div class="state-body">
+        <div class="state-ico gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></div>
+        <div class="state-t">从一个具体问题开始</div>
+        <div class="state-d">别问"帮我总结一下"，试着问一个你卡住的地方。这样带出的答案才会连接到原文。</div>
+        <div class="sugg">
+          <button>进程调度和线程调度有什么区别？</button>
+          <button>红黑树删除为什么分三种情况？</button>
+          <button>时间片设多大合适？</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/></svg>复习 · 今日已完成<span class="state-tag">空态</span></div>
+      <div class="state-body">
+        <div class="state-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div class="state-t">今天的队列已清空</div>
+        <div class="state-d">本日完成 16 个知识点，独立完成率 75%。下一批在明天 09:00 到期。</div>
+        <div class="state-acts">
+          <button class="btn btn-sm">查看本次报告</button>
+          <button class="btn btn-sm">提前复习明天的</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索 · 无结果<span class="state-tag">空态</span></div>
+      <div class="state-body">
+        <div class="state-ico gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+        <div class="state-t">没有找到"傅里叶变换"</div>
+        <div class="state-d">当前筛选了「操作系统」课程。要不要扩大到全部课程，或者直接用这个词提问？</div>
+        <div class="state-acts">
+          <button class="btn btn-sm">在全部课程中搜索</button>
+          <button class="btn btn-sm btn-primary">改用它提问</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-empty-ai">
+  <div class="ai-head"><span class="ai-head-t">AI 学习助手</span><button class="tb-icon" style="margin-left:auto"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+  <div class="ai-body">
+    <div class="msg ai">
+      <div class="bubble" style="background:var(--primary-soft);border-color:var(--primary-line)">
+        <strong style="color:var(--primary)">不知道从哪开始？</strong><br>
+        先传一份你这周要用的课件。不用整理，原样上传就行。
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">传完之后，你可以问我三类问题：<br><br>· <b>这一页在讲什么</b>（我会给章节和位置）<br>· <b>这个概念和前面那个什么关系</b>（我会找两处原文）<br>· <b>这道题我卡住了</b>（我会先给提示，不直接给答案）</div>
+    </div>
+  </div>
+  <div class="ai-foot">
+    <div class="composer">
+      <textarea placeholder="问点什么…"></textarea>
+      <div class="composer-bar"><div class="spacer"></div><button class="send-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：加载态 ================= -->
+<template id="tpl-loading-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">加载状态</div><div class="ph-sub">等待超过 300ms 才显示骨架，避免闪烁</div></div>
+  </div>
+
+  <div class="state-grid">
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>文档库 · 骨架屏<span class="state-tag">加载</span></div>
+      <div style="padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="sk sk-circle" style="width:26px;height:26px"></div>
+          <div class="sk sk-line" style="width:88%"></div>
+          <div class="sk sk-line" style="width:62%"></div>
+          <div class="sk sk-line" style="width:44%;height:8px;margin-top:4px"></div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="sk sk-circle" style="width:26px;height:26px"></div>
+          <div class="sk sk-line" style="width:76%"></div>
+          <div class="sk sk-line" style="width:90%"></div>
+          <div class="sk sk-line" style="width:40%;height:8px;margin-top:4px"></div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="sk sk-circle" style="width:26px;height:26px"></div>
+          <div class="sk sk-line" style="width:70%"></div>
+          <div class="sk sk-line" style="width:52%"></div>
+          <div class="sk sk-line" style="width:38%;height:8px;margin-top:4px"></div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="sk sk-circle" style="width:26px;height:26px"></div>
+          <div class="sk sk-line" style="width:92%"></div>
+          <div class="sk sk-line" style="width:58%"></div>
+          <div class="sk sk-line" style="width:46%;height:8px;margin-top:4px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.3-.6L3 21l1.7-5.1A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>对话 · 检索中<span class="state-tag">加载</span></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:11px">
+        <div style="display:flex;justify-content:flex-end"><div class="sk" style="width:58%;height:34px;border-radius:10px"></div></div>
+        <div style="display:flex;gap:7px;align-items:flex-start">
+          <div class="sk sk-circle" style="width:24px;height:24px;flex:0 0 24px"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:7px;padding-top:3px">
+            <div class="sk sk-line" style="width:96%"></div>
+            <div class="sk sk-line" style="width:88%"></div>
+            <div class="sk sk-line" style="width:64%"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:2px;padding:9px 11px;background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:7px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round" style="animation:spin 1.8s linear infinite;flex:0 0 13px"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+          <span style="font-size:11px;color:var(--amber-ink)">正在检索你的 42 页课件，命中 5 个候选片段…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card" style="grid-column:1 / -1;min-height:auto">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>文档解析 · 分步进度<span class="state-tag">加载</span></div>
+      <div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:26px">
+        <div class="steps">
+          <div class="step"><div class="step-dot done">✓</div><div class="step-txt"><b>读取文件</b><span>42 页 · 2.1 MB · 用时 0.8s</span></div></div>
+          <div class="step"><div class="step-dot done">✓</div><div class="step-txt"><b>提取文字与版面</b><span>识别到 3 个表格、17 个公式</span></div></div>
+          <div class="step"><div class="step-dot done">✓</div><div class="step-txt"><b>按语义切块</b><span>切出 186 个知识块（512 token / 重叠 64）</span></div></div>
+          <div class="step"><div class="step-dot doing">4</div><div class="step-txt"><b>向量化入库</b><span>已完成 115 / 186 · 预计还需 20 秒</span></div></div>
+          <div class="step"><div class="step-dot wait">5</div><div class="step-txt"><b>建立索引</b><span>等待中</span></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px">
+              <span>总进度</span><span class="num">62%</span>
+            </div>
+            <div class="pbar" style="height:7px"><i style="width:62%"></i></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.75">
+            处理期间可以继续用其他功能。完成后右下角会提示，不必等在这里。
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm">后台运行</button>
+            <button class="btn btn-sm">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：错误态 ================= -->
+<template id="tpl-error-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">错误状态</div><div class="ph-sub">错误要区分"谁的错"，并给出可执行的下一条路</div></div>
+  </div>
+
+  <div class="state-grid">
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>网络中断<span class="state-tag" style="background:var(--red-soft);color:var(--red)">可重试</span></div>
+      <div class="state-body">
+        <div class="state-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M16.7 7.3a10 10 0 0 0-3.7-1.3"/><path d="M5 12.5a10 10 0 0 1 5.2-2.5"/><path d="M10.7 17a4 4 0 0 1 2.6-1"/><line x1="12" y1="20" x2="12" y2="20.01"/></svg></div>
+        <div class="state-t">连不上服务器</div>
+        <div class="state-d">请求发出后 30 秒没有响应。你所在网络可能屏蔽了该域名，或服务端正在重启。</div>
+        <div class="err-code">ERR_NETWORK · trace 8f2a1c7e</div>
+        <div class="state-acts">
+          <button class="btn btn-sm btn-primary">重新加载</button>
+          <button class="btn btn-sm">用离线缓存打开</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>API Key 无效<span class="state-tag" style="background:var(--amber-soft);color:var(--amber)">去设置</span></div>
+      <div class="state-body">
+        <div class="state-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg></div>
+        <div class="state-t">模型服务拒绝了这次请求</div>
+        <div class="state-d">DeepSeek 返回 401：密钥无效或已被撤销。请检查「设置 · 模型配置」里的 Key 是否还有效。</div>
+        <div class="err-code">40002 · trace a1b2c3d4</div>
+        <div class="state-acts">
+          <button class="btn btn-sm btn-primary">去检查配置</button>
+          <button class="btn btn-sm">换一个模型</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>余额不足<span class="state-tag" style="background:var(--amber-soft);color:var(--amber)">去充值</span></div>
+      <div class="state-body">
+        <div class="state-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9.5 10.5h5M9.5 13.5h5"/></svg></div>
+        <div class="state-t">你的 API 账户余额不足</div>
+        <div class="state-d">本次请求未被受理，不会产生费用。充值后无需重新登录，直接重试即可。</div>
+        <div class="err-code">40003 · trace c9e4f1a2</div>
+        <div class="state-acts">
+          <button class="btn btn-sm btn-primary">打开厂商控制台</button>
+          <button class="btn btn-sm">换一个备用模型</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card">
+      <div class="state-head"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>文档解析失败<span class="state-tag" style="background:var(--red-soft);color:var(--red)">需处理</span></div>
+      <div class="state-body">
+        <div class="state-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="9" y1="13" x2="15" y2="13"/></svg></div>
+        <div class="state-t">英语-学术写作句型.pdf 解析失败</div>
+        <div class="state-d">这份 PDF 的第 12–24 页是扫描图片，没有文字层，OCR 也无法识别出有效内容。已成功处理 1–11 页。</div>
+        <div class="err-code">30002 · 已完成 11 / 24 页</div>
+        <div class="state-acts">
+          <button class="btn btn-sm btn-primary">保留已解析部分</button>
+          <button class="btn btn-sm">重新上传（换清晰版）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：上传队列 ================= -->
+<template id="tpl-upload-subnav">
+  <div class="subnav-head"><span>上传队列</span></div>
+  <div class="subnav-body">
+    <div style="padding:0 8px 10px">
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px;box-shadow:var(--sh)">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:7px"><span>本批进度</span><span class="num">3 / 6</span></div>
+        <div class="pbar"><i style="width:50%"></i></div>
+        <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:11px">
+          <span style="color:var(--green)">完成 3</span>
+          <span style="color:var(--amber)">进行 2</span>
+          <span style="color:var(--red)">失败 1</span>
+        </div>
+      </div>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">筛选</div>
+      <button class="sn-item active"><span class="ell">全部</span><span class="sn-time">6</span></button>
+      <button class="sn-item"><span class="ell">进行中</span><span class="sn-time">2</span></button>
+      <button class="sn-item"><span class="ell">已完成</span><span class="sn-time">3</span></button>
+      <button class="sn-item"><span class="ell">失败</span><span class="sn-time">1</span></button>
+    </div>
+    <div class="sn-group">
+      <div class="sn-label">批量操作</div>
+      <button class="sn-item"><span class="ell">全部重试失败项</span></button>
+      <button class="sn-item"><span class="ell">清空已完成</span></button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-upload-content">
+  <div class="page-head">
+    <div class="ph-left"><div class="ph-title">上传资料</div><div class="ph-sub">6 个文件 · 共 214 MB · 解析在后台进行，不用等</div></div>
+    <div class="ph-actions">
+      <button class="btn">全部暂停</button>
+      <button class="btn btn-primary">选择文件</button>
+    </div>
+  </div>
+
+  <div class="dropzone" style="margin-bottom:16px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:40px;height:40px;border-radius:11px;background:var(--sunken);display:grid;place-items:center;color:var(--muted-2)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div style="font-size:13px;font-weight:600">把文件拖到这里，或点击选择</div>
+      <div style="font-size:11px;color:var(--muted)">支持 PDF / PPTX / DOCX / 图片 / 音频 · 单个最大 100MB · 可多选</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">队列</span>
+      <span class="card-sub">按添加顺序处理</span>
+      <button class="btn btn-sm" style="margin-left:auto">全部展开</button>
+    </div>
+
+    <div class="up-row">
+      <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">第4章 操作系统-内存管理.pdf</div>
+        <div class="up-meta"><span>34 页 · 3.2 MB</span><span>正在向量化 115 / 186</span></div>
+        <div class="pbar" style="margin-top:6px;max-width:320px"><i style="width:72%"></i></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="num" style="font-size:11px;color:var(--muted)">72%</span>
+        <button class="btn btn-sm">暂停</button>
+      </div>
+    </div>
+
+    <div class="up-row">
+      <div class="row-ico f-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">数据结构-图论课堂录音.m4a</div>
+        <div class="up-meta"><span>44 分钟 · 62 MB</span><span>正在识别语音 18:42 / 44:00</span></div>
+        <div class="pbar" style="margin-top:6px;max-width:320px"><i style="width:42%"></i></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="num" style="font-size:11px;color:var(--muted)">42%</span>
+        <button class="btn btn-sm">暂停</button>
+      </div>
+    </div>
+
+    <div class="up-row">
+      <div class="row-ico f-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">第3章 操作系统-进程调度.pdf</div>
+        <div class="up-meta"><span>42 页 · 2.1 MB</span><span>已完成 · 186 个知识块</span></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="badge ok">就绪</span>
+        <button class="btn btn-sm">打开</button>
+      </div>
+    </div>
+
+    <div class="up-row">
+      <div class="row-ico f-ppt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">线性代数-矩阵分解.pptx</div>
+        <div class="up-meta"><span>28 页 · 5.4 MB</span><span>已完成 · 94 个知识块</span></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="badge ok">就绪</span>
+        <button class="btn btn-sm">打开</button>
+      </div>
+    </div>
+
+    <div class="up-row">
+      <div class="row-ico f-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">物理-电磁感应板书.jpg</div>
+        <div class="up-meta"><span>6 张 · 12 MB</span><span>已完成 · 识别出 42 行板书文字</span></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="badge ok">就绪</span>
+        <button class="btn btn-sm">打开</button>
+      </div>
+    </div>
+
+    <div class="up-row" style="background:var(--red-soft)">
+      <div class="row-ico f-pdf" style="background:#fff;color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="up-name">英语-学术写作句型.pdf</div>
+        <div class="up-meta" style="color:var(--red)"><span>24 页 · 8.7 MB</span><span>第 12–24 页为扫描图片，无文字层</span></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:center;gap:7px">
+        <span class="badge err">失败</span>
+        <button class="btn btn-sm">重试</button>
+        <button class="btn btn-sm">换文件</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);font-size:11.5px;color:var(--muted)">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8.01"/></svg>
+    解析在后台进行，可以关掉这个页面。完成后会在右下角提示。
+    <button class="btn btn-sm" style="margin-left:auto">查看全部规则</button>
+  </div>
+</template>
+
+<template id="tpl-upload-ai">
+  <div class="ai-head"><span class="ai-head-t">处理说明</span></div>
+  <div class="ai-body">
+    <div class="msg ai">
+      <div class="bubble" style="background:var(--primary-soft);border-color:var(--primary-line)">
+        <strong style="color:var(--primary)">为什么解析比上传慢这么多</strong><br>
+        上传只是把文件传过来。真正花时间的是：拆页面、认文字、切块、然后每块算一次向量。42 页大概 30 秒。
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>哪种文件解析效果最好</strong><br>
+        · PDF / PPTX（原生文字层）→ 最好<br>
+        · 手机拍板书 → 取决于清晰度和光照<br>
+        · 课堂录音 → 依赖语音识别，专业术语可能要手动改
+      </div>
+    </div>
+    <div class="msg ai">
+      <div class="bubble">
+        <strong>失败了怎么办</strong><br>
+        扫描件失败通常是缺文字层。可以先用系统截图工具重新导出一次 PDF，或者直接传图片——图片走 OCR 通道，反而更容易成功。
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ================= 模板：登录 ================= -->
+<template id="tpl-login-content">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="login-brand">
+        <div class="brand-mark" style="width:30px;height:30px;border-radius:8px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span style="font-size:14px;font-weight:650;color:#fff">LearnAssist</span>
+      </div>
+      <div class="login-copy">
+        <h1>AI 说的每句话<br>都能点回原文</h1>
+        <p>课件、录音、板书、笔记——整理成一份能复习、能追溯、能纠错的知识流。</p>
+      </div>
+      <div class="login-points">
+        <div class="lp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>每条结论附带原文出处，点一下跳到第 37 页</span></div>
+        <div class="lp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>该自己思考时主动降为提示，不替你写答案</span></div>
+        <div class="lp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>用你自己的 API Key，资料不出本机</span></div>
+      </div>
+      <div class="login-foot">© 2026 LearnAssist · 参赛作品原型</div>
+    </div>
+    <div class="login-right">
+      <div class="login-card">
+        <div class="login-tabs">
+          <button class="active">登录</button>
+          <button>注册</button>
+        </div>
+        <div class="login-field">
+          <label>用户名</label>
+          <input class="search" style="width:100%;padding-left:11px;height:36px" placeholder="输入学号或用户名">
+        </div>
+        <div class="login-field">
+          <label>密码</label>
+          <input class="search" type="password" style="width:100%;padding-left:11px;height:36px" placeholder="输入密码">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 16px;font-size:11.5px">
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text-2);cursor:pointer">
+            <input type="checkbox" style="accent-color:var(--primary)"> 记住我
+          </label>
+          <a id="link-forgot-password" href="#forgot" style="color:var(--primary);text-decoration:none">忘记密码？</a>
+        </div>
+        <button class="btn btn-primary btn-block" style="height:38px;font-size:13px">登录</button>
+        <div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted-2);font-size:11px">
+          <span style="flex:1;height:1px;background:var(--line)"></span>或<span style="flex:1;height:1px;background:var(--line)"></span>
+        </div>
+        <button class="btn btn-block" style="height:38px">使用校园统一身份认证登录</button>
+        <div style="margin-top:18px;padding:10px 12px;background:var(--bubble-ai);border:1px dashed var(--line-2);border-radius:7px;font-size:11px;color:var(--muted);line-height:1.7">
+          演示账号：<b style="color:var(--text-2)">demo</b> / <b style="color:var(--text-2)">demo123</b><br>
+          首次使用请先到「设置 · 模型配置」填入你自己的 API Key
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style>
+.login-wrap{display:grid;grid-template-columns:1fr 1fr;height:100%;width:100%}
+.login-left{
+  background:linear-gradient(150deg,var(--primary) 0%,var(--primary-d) 55%,color-mix(in srgb,var(--primary-d) 70%,#000) 100%);
+  color:#fff;padding:34px 40px;display:flex;flex-direction:column;position:relative;overflow:hidden;
+}
+.login-left::after{
+  content:"";position:absolute;right:-80px;bottom:-100px;width:320px;height:320px;border-radius:50%;
+  background:rgba(255,255,255,.05);
+}
+.login-left::before{
+  content:"";position:absolute;right:60px;top:-60px;width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.login-brand{display:flex;align-items:center;gap:9px;margin-bottom:auto;position:relative;z-index:2}
+.login-brand .brand-mark{background:rgba(255,255,255,.16)}
+.login-copy{position:relative;z-index:2;margin:30px 0 26px}
+.login-copy h1{font-size:29px;font-weight:700;line-height:1.35;letter-spacing:-.6px;margin-bottom:14px}
+.login-copy p{font-size:13px;line-height:1.8;color:rgba(255,255,255,.78);max-width:360px}
+.login-points{position:relative;z-index:2;display:flex;flex-direction:column;gap:11px;margin-bottom:auto}
+.lp{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:rgba(255,255,255,.85);line-height:1.65}
+.lp svg{width:14px;height:14px;flex:0 0 14px;margin-top:2px;opacity:.85}
+.login-foot{position:relative;z-index:2;font-size:11px;color:rgba(255,255,255,.45)}
+.login-right{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:30px}
+.login-card{width:100%;max-width:352px}
+.login-tabs{display:flex;gap:22px;margin-bottom:24px}
+.login-tabs button{font-size:15px;font-weight:600;color:var(--muted);padding-bottom:8px;border-bottom:2px solid transparent}
+.login-tabs button.active{color:var(--text);border-bottom-color:var(--primary)}
+.login-field{margin-bottom:13px}
+.login-field label{display:block;font-size:11.5px;color:var(--text-2);margin-bottom:5px}
+</style>
+
+<script>
+(function(){
+  const PAGES = {
+    home:      { nav:'home',      subnav:'tpl-home-subnav',      content:'tpl-home-content',      ai:'tpl-home-ai',      title:'工作台' },
+    docs:      { nav:'docs',      subnav:'tpl-docs-subnav',      content:'tpl-docs-content',      ai:'tpl-home-ai',      title:'文档库' },
+    reader:    { nav:'docs',      subnav:'tpl-reader-subnav',    content:'tpl-reader-content',    ai:'tpl-reader-ai',    title:'阅读器', flush:true },
+    chat:      { nav:'chat',      subnav:'tpl-chat-subnav',      content:'tpl-chat-content',      ai:'tpl-chat-ai',      title:'AI 对话', flush:true },
+    review:    { nav:'review',    subnav:'tpl-review-subnav',    content:'tpl-review-content',    ai:'tpl-review-ai',    title:'复习' },
+    stats:     { nav:'stats',     subnav:'tpl-stats-subnav',     content:'tpl-stats-content',     ai:'tpl-stats-ai',     title:'学习统计' },
+    settings:  { nav:'settings',  subnav:'tpl-settings-subnav',  content:'tpl-settings-content',  ai:'tpl-settings-ai',  title:'设置 · 模型配置' },
+    prefs:     { nav:'settings',  subnav:'tpl-settings-subnav',  content:'tpl-prefs-content',     ai:null,               title:'设置 · 偏好与数据' },
+    onboarding:{ nav:'onboarding',subnav:null,                   content:'tpl-onboarding-content',ai:null,               title:'首次引导' },
+    empty:     { nav:'home',      subnav:null,                   content:'tpl-empty-content',     ai:'tpl-empty-ai',     title:'空状态' },
+    loading:   { nav:'docs',      subnav:null,                   content:'tpl-loading-content',   ai:null,               title:'加载状态' },
+    error:     { nav:'home',      subnav:null,                   content:'tpl-error-content',     ai:null,               title:'错误状态' },
+    upload:    { nav:'docs',      subnav:'tpl-upload-subnav',    content:'tpl-upload-content',    ai:'tpl-upload-ai',    title:'上传队列' },
+    login:     { nav:'',          subnav:null,                   content:'tpl-login-content',     ai:null,               title:'登录', solo:true }
+  };
+
+  /* ---------------- 主题 ---------------- */
+  const THEME_KEY = 'la-theme';
+  const THEMES = ['sand','slate','night','bamboo'];
+  function applyTheme(t, persist){
+    if (THEMES.indexOf(t) < 0) t = 'sand';
+    document.documentElement.dataset.theme = t;
+    document.querySelectorAll('.theme-opt').forEach(function(b){
+      b.classList.toggle('active', b.dataset.setTheme === t);
+    });
+    if (persist !== false) { try { localStorage.setItem(THEME_KEY, t); } catch(e){} }
+  }
+  function initTheme(){
+    let saved = 'sand';
+    try {
+      saved = new URLSearchParams(location.search).get('theme')
+        || localStorage.getItem(THEME_KEY) || 'sand';
+    } catch(e){}
+    applyTheme(saved, false);
+  }
+  initTheme();
+
+  const themeBtn = document.getElementById('themeBtn');
+  const themePop = document.getElementById('themePop');
+  if (themeBtn && themePop) {
+    themeBtn.addEventListener('click', function(e){ e.stopPropagation(); themePop.classList.toggle('open'); });
+    themePop.addEventListener('click', function(e){
+      e.stopPropagation();
+      const b = e.target.closest('[data-set-theme]');
+      if (b) { applyTheme(b.dataset.setTheme); themePop.classList.remove('open'); }
+    });
+    document.addEventListener('click', function(){ themePop.classList.remove('open'); });
+  }
+
+  const appEl = document.getElementById('app');
+  const subnavEl = document.getElementById('subnav');
+  const contentEl = document.getElementById('content');
+  const aiEl = document.getElementById('aiPanel');
+  const ctxEl = document.getElementById('ctxName');
+  const topbar = document.querySelector('.topbar');
+  const taskbar = document.querySelector('.taskbar');
+
+  function grab(id){
+    if(!id) return '';
+    const t = document.getElementById(id);
+    return t ? t.innerHTML : '';
+  }
+
+  function render(page){
+    const cfg = PAGES[page] || PAGES.home;
+
+    // 登录页：隐藏外壳
+    const isLogin = page === 'login';
+    document.getElementById('root').classList.toggle('login-mode', isLogin);
+
+    // 栅格类
+    appEl.className = 'app';
+    if (isLogin) {
+      appEl.classList.add('solo');
+    } else {
+      const hasSub = !!cfg.subnav, hasAi = !!cfg.ai;
+      if (!hasSub && hasAi) appEl.classList.add('no-sub');
+      if (hasSub && !hasAi) appEl.classList.add('no-ai');
+      if (!hasSub && !hasAi) appEl.classList.add('no-sub','no-ai');
+    }
+
+    subnavEl.style.display = cfg.subnav ? '' : 'none';
+    aiEl.style.display = cfg.ai ? '' : 'none';
+    subnavEl.innerHTML = grab(cfg.subnav);
+    aiEl.innerHTML = grab(cfg.ai);
+
+    contentEl.className = 'content' + (cfg.flush ? ' flush' : '');
+    contentEl.innerHTML = grab(cfg.content);
+    contentEl.scrollTop = 0;
+
+    // 图标栏选中态
+    document.querySelectorAll('.rail-item').forEach(b=>{
+      b.classList.toggle('active', b.dataset.nav === cfg.nav);
+    });
+    ctxEl.textContent = cfg.title;
+    document.title = cfg.title + ' · LearnAssist';
+    window.__page = page;
+  }
+
+  // 事件委托
+  document.addEventListener('click', function(e){
+    const nav = e.target.closest('[data-nav]');
+    if (nav && nav.classList.contains('rail-item')) {
+      render(nav.dataset.nav);
+      return;
+    }
+    const go = e.target.closest('[data-goto]');
+    if (go) {
+      e.preventDefault();
+      render(go.dataset.goto);
+      return;
+    }
+    const rowName = e.target.closest('.row-name, .dcard-name');
+    if (rowName) {
+      const txt = rowName.textContent || '';
+      if (txt.indexOf('第3章') >= 0 || txt.indexOf('进程调度') >= 0) render('reader');
+    }
+  });
+
+  // URL hash 直达，便于逐页截图
+  function fromHash(){
+    const h = (location.hash || '').replace(/^#\/?/, '');
+    render(PAGES[h] ? h : 'home');
+  }
+  window.addEventListener('hashchange', fromHash);
+
+  // 默认页：可用 ?page=xxx 覆盖
+  render('settings');
+
+  window.PROTO = { render: render, pages: Object.keys(PAGES) };
+})();
+</script>
+</div>
+</body>
+</html>

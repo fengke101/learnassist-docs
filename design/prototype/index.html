@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习助手 LearnAssist · 原型索引</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f7f4ee;color:#2c2825;font-size:13px;line-height:1.6;padding:44px 40px 60px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px;margin:0 auto}
+.head{display:flex;align-items:flex-start;gap:14px;margin-bottom:8px}
+.mark{width:42px;height:42px;border-radius:12px;background:#a8352e;display:grid;place-items:center;color:#fff;flex:0 0 42px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.3}
+.sub{font-size:12.5px;color:#948c82;margin-top:3px}
+h2{font-size:13px;font-weight:650;color:#5b544c;margin:30px 0 12px;display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:1px;background:#e9e3da}
+.meta{margin:18px 0 4px;display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#948c82}
+.meta span{background:#fff;border:1px solid #e9e3da;border-radius:20px;padding:4px 11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:13px}
+.card{
+  display:flex;flex-direction:column;gap:6px;padding:14px;background:#fff;border:1px solid #e9e3da;
+  border-radius:9px;text-decoration:none;color:inherit;
+  box-shadow:0 1px 2px rgba(44,40,37,.05),0 1px 3px rgba(44,40,37,.05);
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(44,40,37,.1);border-color:#dcd4c7}
+.card-top{display:flex;align-items:center;justify-content:space-between}
+.card-top .num{font-size:11px;font-weight:700;color:#c9c1b5;letter-spacing:.5px}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px}
+.card-t{font-size:14px;font-weight:650;letter-spacing:-.1px}
+.card-d{font-size:11.5px;color:#948c82;line-height:1.55}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
+.th{
+  display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:1px solid #e9e3da;
+  border-radius:9px;text-decoration:none;color:inherit;transition:.16s;
+}
+.th:hover{border-color:#dcd4c7;box-shadow:0 3px 10px rgba(44,40,37,.07)}
+.sw{display:flex;width:34px;height:22px;border-radius:5px;overflow:hidden;border:1px solid #e9e3da;flex:0 0 34px}
+.sw i{flex:1;display:block}
+.th-t{font-size:12.5px;font-weight:600;flex:1}
+.th-t em{display:block;font-style:normal;font-size:10.5px;color:#948c82;font-weight:400;margin-top:1px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:10px;background:#f1ece4;padding:2px 6px;border-radius:4px;color:#5b544c}
+.foot{margin-top:32px;padding-top:16px;border-top:1px solid #e9e3da;font-size:11.5px;color:#948c82;line-height:1.95}
+.foot b{color:#5b544c;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <div>
+      <h1>学习助手 LearnAssist · 原型索引</h1>
+      <div class="sub">AI 说的每句话都能点回原文；该自己思考时主动降为提示</div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <span>14 屏</span>
+    <span>桌面端 1440×900</span>
+    <span>五区布局</span>
+    <span>4 套配色主题</span>
+  </div>
+
+  <h2>页面</h2>
+  <div class="grid">
+      <a class="card" href="01-home.html">
+        <div class="card-top">
+          <span class="num">01</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">工作台</div>
+        <div class="card-d">今日概览 · 最近资料 · 待复习</div>
+      </a>
+      <a class="card" href="02-docs.html">
+        <div class="card-top">
+          <span class="num">02</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">文档库</div>
+        <div class="card-d">课程树 · 网格 · 上传进度 · 状态徽章</div>
+      </a>
+      <a class="card" href="03-reader.html">
+        <div class="card-top">
+          <span class="num">03</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">阅读器</div>
+        <div class="card-d">PDF 正文 + 证据高亮 + AI 侧栏</div>
+      </a>
+      <a class="card" href="04-chat.html">
+        <div class="card-top">
+          <span class="num">04</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">AI 对话</div>
+        <div class="card-d">消息流 · L1/L2 徽章 · 证据芯片</div>
+      </a>
+      <a class="card" href="05-review.html">
+        <div class="card-top">
+          <span class="num">05</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">复习</div>
+        <div class="card-d">答题卡 · 选项态 · 队列 · 统计</div>
+      </a>
+      <a class="card" href="06-stats.html">
+        <div class="card-top">
+          <span class="num">06</span>
+          <span class="tag" style="color:#a8352e;background:#a8352e14">主流程</span>
+        </div>
+        <div class="card-t">学习统计</div>
+        <div class="card-d">双轴折线 · 指标 · 掌握度 · 周消耗</div>
+      </a>
+      <a class="card" href="07-settings-model.html">
+        <div class="card-top">
+          <span class="num">07</span>
+          <span class="tag" style="color:#c97a10;background:#c97a1014">配置</span>
+        </div>
+        <div class="card-t">模型配置</div>
+        <div class="card-d">厂商预设 · KEY 掩码 · 测试连接</div>
+      </a>
+      <a class="card" href="08-settings-prefs.html">
+        <div class="card-top">
+          <span class="num">08</span>
+          <span class="tag" style="color:#c97a10;background:#c97a1014">配置</span>
+        </div>
+        <div class="card-t">偏好与数据</div>
+        <div class="card-d">帮助强度 · 外观 · 隐私 · 索引</div>
+      </a>
+      <a class="card" href="09-onboarding.html">
+        <div class="card-top">
+          <span class="num">09</span>
+          <span class="tag" style="color:#c97a10;background:#c97a1014">配置</span>
+        </div>
+        <div class="card-t">首次引导</div>
+        <div class="card-d">三步引导 · 厂商选择</div>
+      </a>
+      <a class="card" href="10-login.html">
+        <div class="card-top">
+          <span class="num">10</span>
+          <span class="tag" style="color:#2f6690;background:#2f669014">入口</span>
+        </div>
+        <div class="card-t">登录</div>
+        <div class="card-d">分栏 · 品牌区 · 校园认证</div>
+      </a>
+      <a class="card" href="11-empty.html">
+        <div class="card-top">
+          <span class="num">11</span>
+          <span class="tag" style="color:#2f7d4f;background:#2f7d4f14">边界</span>
+        </div>
+        <div class="card-t">空状态</div>
+        <div class="card-d">四类空态并列</div>
+      </a>
+      <a class="card" href="12-loading.html">
+        <div class="card-top">
+          <span class="num">12</span>
+          <span class="tag" style="color:#2f7d4f;background:#2f7d4f14">边界</span>
+        </div>
+        <div class="card-t">加载状态</div>
+        <div class="card-d">骨架屏 · 检索中 · 分步进度</div>
+      </a>
+      <a class="card" href="13-error.html">
+        <div class="card-top">
+          <span class="num">13</span>
+          <span class="tag" style="color:#2f7d4f;background:#2f7d4f14">边界</span>
+        </div>
+        <div class="card-t">错误状态</div>
+        <div class="card-d">四类错误 · 错误码 · 出口</div>
+      </a>
+      <a class="card" href="14-upload.html">
+        <div class="card-top">
+          <span class="num">14</span>
+          <span class="tag" style="color:#2f7d4f;background:#2f7d4f14">边界</span>
+        </div>
+        <div class="card-t">上传队列</div>
+        <div class="card-d">拖拽区 · 6 态队列 · 批量操作</div>
+      </a>
+  </div>
+
+  <h2>配色主题（页内右上角调色板可实时切换）</h2>
+  <div class="tgrid">
+      <a class="th" href="01-home.html?theme=sand">
+        <span class="sw"><i style="background:#f7f4ee"></i><i style="background:#a8352e"></i><i style="background:#c97a10"></i></span>
+        <span class="th-t">暖沙<em>默认 · 温润耐看</em></span>
+        <code>?theme=sand</code>
+      </a>
+      <a class="th" href="01-home.html?theme=slate">
+        <span class="sw"><i style="background:#f5f6f8"></i><i style="background:#3452c4"></i><i style="background:#15803d"></i></span>
+        <span class="th-t">冷岩<em>理性 · 专业工具感</em></span>
+        <code>?theme=slate</code>
+      </a>
+      <a class="th" href="01-home.html?theme=night">
+        <span class="sw"><i style="background:#15171b"></i><i style="background:#e0704f"></i><i style="background:#3a414b"></i></span>
+        <span class="th-t">墨夜<em>深色 · 夜间护眼</em></span>
+        <code>?theme=night</code>
+      </a>
+      <a class="th" href="01-home.html?theme=bamboo">
+        <span class="sw"><i style="background:#f3f8f6"></i><i style="background:#0f766e"></i><i style="background:#b45309"></i></span>
+        <span class="th-t">竹青<em>清爽 · 青绿点缀</em></span>
+        <code>?theme=bamboo</code>
+      </a>
+  </div>
+
+  <div class="foot">
+    <b>怎么看</b>：点卡片打开对应页面，每页都是独立完整文件，可单独发给别人、也可直接投屏。<br>
+    <b>切主题</b>：页内点右上角调色板图标，或在地址后加 <code>?theme=night</code> 这类参数。<br>
+    <b>五区结构</b>：图标栏 62px · 二级栏 260px · 主内容 · AI 面板 380px · 底部任务抽屉 36px。<br>
+    <b>相关文件</b>：设计规范 <code>.superdesign/design-system.md</code> · 技术文档 <code>docs/</code> · 单文件版 <code>prototype.html</code>
+  </div>
+</div>
+</body>
+</html>
