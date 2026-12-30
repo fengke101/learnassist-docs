@@ -10,3 +10,4 @@ Thumbs.db
 # 临时产物
 *.tmp
 *.bak
+docs/*.zip

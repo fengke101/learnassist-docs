@@ -1,15 +1,15 @@
 # 05 · API 接口文档
 
-> 依据当前后端代码（Spring Boot，17 个 Controller，约 107 个接口路径；2026-12-24 / V20）整理。运行时 Swagger UI：`/swagger-ui.html`，OpenAPI JSON：`/v3/api-docs`（公开路径）。所有接口前缀 `/api`（数据导出/待办/搜索等少数直接在路径中声明）。
+> 依据当前后端代码（Spring Boot，17 个 Controller，约 107 个接口路径；2026-12-24 / V20）整理；2026-12-30 增补掌上服务 `LanController`（`/api/lan/**` 共 6 个接口），业务接口未改。运行时 Swagger UI：`/swagger-ui.html`，OpenAPI JSON：`/v3/api-docs`（公开路径）。所有接口前缀 `/api`（数据导出/待办/搜索等少数直接在路径中声明）。
 
 ## 1. 全局约定
 
 ### 1.1 鉴权与公开路径
 - 登录后所有请求带请求头：`la-token: <accessToken>`（Sa-Token 内存会话，默认 7200s；`is-concurrent=true`、`is-share=false`）。
-- 无需登录的公开路径：`POST /api/auth/login`、`POST /api/auth/local-login`、`POST /api/auth/register`、`POST /api/auth/reset-code`、`POST /api/auth/reset-password`、`GET /api/health`、`/v3/api-docs/**`、`/swagger-ui/**`、`/swagger-ui.html`、`/error`。
-- `local-login` 仅在 `learnassist.local-user.enabled=true`（dev / single profile）可用；多用户在线（prod）关闭。
+- 无需登录的公开路径：`POST /api/auth/login`、`POST /api/auth/local-login`、`POST /api/auth/register`、`POST /api/auth/reset-code`、`POST /api/auth/reset-password`、`GET /api/health`、`/v3/api-docs/**`、`/swagger-ui/**`、`/swagger-ui.html`、`/error`；2026-12-30 起另有 `/api/lan/**`（Sa-Token 放行，但由 LanAccessInterceptor 按来源控制：管理接口仅本机回环；非回环仅允许 `GET /api/health` 与配对路径 `POST /api/lan/pair`，详见 §15）。
+- `local-login` 仅在 `learnassist.local-user.enabled=true`（dev / single profile）可用；多用户在线（prod）关闭。2026-12-30 起 `local-login` 只允许本机回环，带代理/隧道转发头（X-Forwarded-For / CF-Connecting-IP / X-Real-IP / Forwarded）的请求按非本机拒绝（20003）。
 - 所有业务数据按 `user_id` 隔离：访问他人资源返回业务错误（`10002` 或 `20003`）。
-- CORS 允许来源由 `learnassist.cors.allowed-origins` 配置（默认 localhost/127.0.0.1）。
+- CORS 允许来源由 `learnassist.cors.allowed-origins` 配置；默认值已扩展为 `http://localhost,https://localhost,http://localhost:*,http://127.0.0.1:*`（覆盖 Capacitor WebView `http://localhost` / `https://localhost`）；线上通过 `LEARNASSIST_CORS_ALLOWED_ORIGINS` 配置同白名单。
 
 ### 1.2 统一响应体 `ApiResult<T>`
 ```json
@@ -256,3 +256,24 @@
 | GET | `/api/local-models/proxy/**` | 路径：`/api/local-models/proxy/{owner}/{repo}/{file...}` | 二进制流 | 透传 hf-mirror 下载白名单模型文件到浏览器（不落盘）；无 API Key 校验公开路径之外，受当前会话鉴权保护 |
 
 > 说明：前端帮助页的问题反馈调用 `POST /api/feedback`，后端截至本版未注册该路径（`/api/help-events/feedback` 是回答级帮助反馈）；详见 06「已知缺口」。
+
+
+## 15. 掌上服务 `/api/lan`（2026-12-30 新增）
+
+> 仅在桌面单机版（`prod,single`）使用；服务状态与已配对设备保存在内存，桌面退出/后端重启后失效。管理接口仅本机回环可调用；非回环请求必须使用已配对设备令牌（`la-token`）。
+
+| 方法 | 路径 | 访问限制 | 请求 | 返回/说明 |
+|---|---|---|---|---|
+| GET | `/api/lan/status` | 仅本机回环 | — | `{enabled, code, codeExpiresAt, addresses[], devices:[{id,name,ip,pairedAt,lastSeenAt}]}`；配对码过期自动清空 |
+| POST | `/api/lan/start` | 仅本机回环 | 可选 `{addresses:["http://...", ...]}` | 开启服务并生成 6 位配对码（5 分钟）；由关闭转开启时清空旧设备；已开启时仅刷新码与地址 |
+| POST | `/api/lan/refresh` | 仅本机回环 | — | 生成新配对码，保留已配对设备 |
+| POST | `/api/lan/stop` | 仅本机回环 | — | 关闭服务、清空配对码并注销全部设备令牌 |
+| POST | `/api/lan/devices/{id}/revoke` | 仅本机回环 | — | 断开指定设备并注销其令牌 |
+| POST | `/api/lan/pair` | 非回环可达（需服务开启 + 有效配对码） | `{code, deviceName?}` | 成功返回 `AuthResultVO`（accessToken/refreshToken/expiresIn=604800/user）；配对码单次使用，连续输错 10 次锁定至刷新 |
+
+配对与访问规则：
+
+- 掌上服务关闭时：非回环除 `/api/health` 外全部 403（`{code:20003,message:"电脑端未开启掌上服务"}`）；开启后除 `/api/health`、`/api/lan/pair` 外必须携带已配对设备令牌。
+- 设备令牌由配对时调用本地用户登录会话生成（有效期由 7200s 延长为 7 天）；`/api/lan/**` 管理接口与 `/api/auth/local-login` 即使携带设备令牌也会因非回环被拒绝（`20003`：`该操作仅限本机使用` / `本地免登录仅限本机使用`）。
+- 转发头加固：`LanAccessUtil.resolveClientIp` 对回环直连但带 `CF-Connecting-IP` / `X-Forwarded-For` / `X-Real-IP` / `Forwarded` 的请求按非回环处理（防止隧道/中继绕过）。
+- 桌面端与中继集成及验证见 `07-桌面端安卓端与内置公网中继.md` 与 `desktop/README.md`、`relay/README.md`。
